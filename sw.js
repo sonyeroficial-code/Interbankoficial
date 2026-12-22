@@ -1,12 +1,230 @@
-const CACHE_NAME = 'interbank-pwa-v1';
-const APP_SHELL = ["./index.html", "./manifest.webmanifest", "./assets/IMG-20260813-WA0010.jpg", "./assets/Logo-Bcp.svg", "./assets/LogoYape.svg", "./assets/LogoYapeCuadrado.svg", "./assets/Lupa-icon.svg", "./assets/Novedad1.svg", "./assets/SIN-SALDO-ICON.svg", "./assets/ahorro-total-icon.svg", "./assets/aldeas-icon-main.svg", "./assets/alerta-icon.svg", "./assets/atras.svg", "./assets/avi-chat-icon.jpg", "./assets/ayuda.svg", "./assets/back.svg", "./assets/banner-dolares-tipo-cambio-alternativo.png", "./assets/banner-dolares-tipo-cambio.png", "./assets/banner-mis-finanzas-alternativo.jpg", "./assets/banner-plinea-whatsapp-azul.png", "./assets/banner-plinea-whatsapp-blanco.png", "./assets/banner-plinea-whatsapp-inferior.png", "./assets/banner-plinea-whatsapp.png", "./assets/bcp-logoazul.svg", "./assets/bcpchat.svg", "./assets/beneficios-icon.svg", "./assets/bloquear-h-icon.svg", "./assets/bloquear-mi-tarjeta-icon.svg", "./assets/bloquear-tarjeta-icon.svg", "./assets/bloqueo-bien.svg", "./assets/border-plin.svg", "./assets/borderinter.svg", "./assets/cambiar-pass-icon.svg", "./assets/cambiar-soles-icon.svg", "./assets/campana-icon.svg", "./assets/campana.svg", "./assets/candado-i-icon.svg", "./assets/celular-p-icon.svg", "./assets/celular-w-icon.svg", "./assets/centro-de-ayuda-icon.svg", "./assets/cerdito-ahorro-icon.png", "./assets/cerdito-rosa-icon.png", "./assets/cerrar-sesion-icon.svg", "./assets/check.json", "./assets/circ-p.svg", "./assets/circ-t.svg", "./assets/comp.svg", "./assets/compartir-cop.svg", "./assets/compartir-icon.svg", "./assets/compartir-tran.svg", "./assets/configuracion-flash.svg", "./assets/configurar-mi-app-icon.svg", "./assets/configurar-mi-app-w-icon.svg", "./assets/configurar-mis-tarjetas-icon.svg", "./assets/configurar-plin-icon.svg", "./assets/confirmado-icon.svg", "./assets/consultar-mi-solicitud-icon.svg", "./assets/contacto-icon.svg", "./assets/cuadro-inicio-icon.svg", "./assets/cuadro-login-icon.svg", "./assets/cuadro-login2-icon.svg", "./assets/customer-icon.svg", "./assets/descargar-tran.svg", "./assets/descubre-flash.svg", "./assets/donbelisario-icon-main.svg", "./assets/downborder.svg", "./assets/entidades-icon.svg", "./assets/equis.svg", "./assets/equis1.svg", "./assets/equis3.svg", "./assets/eyeclose.svg", "./assets/favicon.png", "./assets/finanzas.jpg", "./assets/flecha-atras.svg", "./assets/flecha-g-atras.svg", "./assets/flecha-icon.svg", "./assets/flecha-yape.svg", "./assets/flecha.svg", "./assets/flechab.svg", "./assets/flechas-transferencia-verdes-icon.png", "./assets/fondo-qr.svg", "./assets/fonts/Geometria-Bold.woff", "./assets/fonts/Geometria-Light.woff", "./assets/fonts/Geometria-Medium.woff", "./assets/fonts/Geometria.woff", "./assets/fonts/Montserrat-Bold.ttf", "./assets/fonts/Montserrat-Medium.ttf", "./assets/fonts/Montserrat-Regular.ttf", "./assets/fonts/Montserrat-SemiBold.ttf", "./assets/global.css", "./assets/guardar-fav.jpg", "./assets/html2canvas.min.js", "./assets/huella-b-icon.svg", "./assets/huella-w-icon.svg", "./assets/iconicsnew/activar-auto.svg", "./assets/iconicsnew/activar-sms.svg", "./assets/iconicsnew/anuncio-home.svg", "./assets/iconicsnew/atras-cuenta.svg", "./assets/iconicsnew/borrar-historial.svg", "./assets/iconicsnew/celular-color-icon.svg", "./assets/iconicsnew/constancia-correo.svg", "./assets/iconicsnew/correo-blanco-icon.svg", "./assets/iconicsnew/cuenta-contacto.svg", "./assets/iconicsnew/cuenta-datos.svg", "./assets/iconicsnew/cuenta-qr.svg", "./assets/iconicsnew/cuenta-soporte.svg", "./assets/iconicsnew/cuenta-terminos.svg", "./assets/iconicsnew/cuenta-voucher.svg", "./assets/iconicsnew/editar-nombre.svg", "./assets/iconicsnew/fondo-olvide.svg", "./assets/iconicsnew/fondo-total.jpg", "./assets/iconicsnew/formulario-blanco-icon.svg", "./assets/iconicsnew/inicio-blanco-icon.svg", "./assets/iconicsnew/inicio-fondo.png", "./assets/iconicsnew/ojo-abierto.svg", "./assets/iconicsnew/ojo-cerrado.svg", "./assets/iconicsnew/sms-blanco-icon.svg", "./assets/icons/apple-touch-icon.png", "./assets/icons/icon-192.png", "./assets/icons/icon-512.png", "./assets/icons/icon.png", "./assets/index.html", "./assets/ingresar-bien.svg", "./assets/inicio-d-icon.svg", "./assets/inicio-dia.svg", "./assets/inicio-flash.svg", "./assets/inicio-icon.svg", "./assets/inicio.svg", "./assets/instascan.min.js", "./assets/interbank-login.svg", "./assets/interbank-logo.svg", "./assets/lapiz-cop.svg", "./assets/lapiz-in.svg", "./assets/lg_favicon_light.svg", "./assets/login-atras-icon.svg", "./assets/login-atras-morado-icon-v2.svg", "./assets/login-atras-morado-icon.svg", "./assets/login-atras-w-icon-v2.svg", "./assets/login-atras-w-icon-v3.svg", "./assets/login-atras-w-icon.svg", "./assets/login-id-icon.svg", "./assets/login-menu-icon.svg", "./assets/login-menu-morado-icon-v2.svg", "./assets/login-menu-morado-icon.svg", "./assets/login-menu-w-icon-v2.svg", "./assets/login-menu-w-icon-v3.svg", "./assets/login-menu-w-icon.svg", "./assets/login-pass-icon.svg", "./assets/login-user-icon.svg", "./assets/logo-icon.jpg", "./assets/logoplin.svg", "./assets/mail-constancia.svg", "./assets/manifest.json", "./assets/mas-opciones-icon.svg", "./assets/mas-opciones.svg", "./assets/me-voy-de-viaje-icon.svg", "./assets/menu-icon.svg", "./assets/menu-w-icon.svg", "./assets/menu.svg", "./assets/mi-perfil-icon.svg", "./assets/mi-qr-icon.svg", "./assets/mis-finanzas-d-icon.svg", "./assets/mis-finanzas-icon.svg", "./assets/mis-seguros-icon.svg", "./assets/more-contact.svg", "./assets/mostrar-qr-icon.svg", "./assets/navigationbar.svg", "./assets/notificaciones-cuenta-icon.png", "./assets/novedad-home.jpg", "./assets/nuevo-numero-icon.jpg", "./assets/ojo-abierto-icon.svg", "./assets/ojo-abierto-w-icon.svg", "./assets/ojo-cerrado-icon.svg", "./assets/ojo-cerrado-w-icon.svg", "./assets/ojo.svg", "./assets/operaciones-d-icon.svg", "./assets/operaciones-flash.svg", "./assets/operaciones-icon.svg", "./assets/options.svg", "./assets/otroDestino.jpg", "./assets/over.svg", "./assets/paga-online.svg", "./assets/pagar-celular-icon.svg", "./assets/pagar-cred-tarj.svg", "./assets/pagar-h-icon.svg", "./assets/pagar-servicios.svg", "./assets/pagar-serviciosM.svg", "./assets/para-ti-d-icon.svg", "./assets/para-ti-icon.svg", "./assets/para-ti-notificacion-icon.svg", "./assets/parati-bien.svg", "./assets/perfil-user.svg", "./assets/person-dog.svg", "./assets/person-dog1.svg", "./assets/pig-border-draw.svg", "./assets/pig-icon.svg", "./assets/pizza-icon-principal.svg", "./assets/plin-contact.svg", "./assets/productosmas.svg", "./assets/productosmas1.svg", "./assets/promos-plin.svg", "./assets/qr-inicio-icon.svg", "./assets/qr-p-icon.svg", "./assets/qr-w-icon.svg", "./assets/qr.png", "./assets/qr.svg", "./assets/qrinter-g-icon.svg", "./assets/qrinter-icon.svg", "./assets/question.svg", "./assets/recarga-cel.svg", "./assets/retiro-sin-tarjeta-icon.svg", "./assets/saldo-disponible-icon.svg", "./assets/searchmovs.svg", "./assets/selector-soles-cerdito.jpg", "./assets/selector-soles-slider.png", "./assets/servicios-h-icon.svg", "./assets/servicios-icon.svg", "./assets/servicios-p-icon.svg", "./assets/subir-qr-icon.svg", "./assets/sweetAlert.js", "./assets/tarjeta-mis-inversiones-alternativa.png", "./assets/tarjeta-mis-inversiones.png", "./assets/techo-icon-main.svg", "./assets/telegram-u-icon.svg", "./assets/telegram.svg", "./assets/tipo-moneda.svg", "./assets/token-bien.svg", "./assets/transbcp.svg", "./assets/transf-dinero.svg", "./assets/transf-dineroM.svg", "./assets/transferencias-icon.svg", "./assets/transferir-bien.svg", "./assets/transporte-p-icon.svg", "./assets/triab.svg", "./assets/triar.svg", "./assets/ubicanos-bien.svg", "./assets/ubicar-un-cajero-icon.svg", "./assets/uncss.css", "./assets/yape-logo-promo.svg", "./assets/yape.svg", "./assets/yapea-servicios.svg", "./assets/yapechek.json", "./icon.png"];
+const CACHE_NAME = 'interbank-pwa-offline-total-40';
+const INDEX_URL = './index.html';
+const INSTALL_URL = './instalar.html';
+
+const CRITICAL_SHELL = [
+  "./",
+  "./index.html",
+  "./instalar.html",
+  "./manifest.webmanifest",
+  "./instalacion-acceso.js",
+  "./styles/index.css",
+  "./styles/install.css",
+  "./scripts/install.js",
+  "./scripts/core/local-storage-accounts.js",
+  "./scripts/core/remote-services-ready.js",
+  "./scripts/core/firebase-loader.js",
+  "./scripts/core/angular-app.module.js",
+  "./scripts/core/zone-runtime.module.js",
+  "./assets/icons/apple-touch-icon.png",
+  "./assets/icons/icon-192.png",
+  "./assets/icons/icon-512.png",
+  "./assets/shared/interbank-logo.svg"
+];
+
+const OFFLINE_FILES = [
+  "./assets/animations/check.json",
+  "./assets/atras.svg",
+  "./assets/avi-chat-icon.svg",
+  "./assets/bloquear-mi-tarjeta-icon.svg",
+  "./assets/celular-p-icon.svg",
+  "./assets/celular-w-icon.svg",
+  "./assets/centro-de-ayuda-icon.svg",
+  "./assets/cerrar-sesion-icon.svg",
+  "./assets/configurar-mi-app-icon.svg",
+  "./assets/configurar-mi-app-w-icon.svg",
+  "./assets/configurar-mis-tarjetas-icon.svg",
+  "./assets/configurar-plin-icon.svg",
+  "./assets/consultar-mi-solicitud-icon.svg",
+  "./assets/fonts/Geometria-Bold.woff",
+  "./assets/fonts/Geometria-Light.woff",
+  "./assets/fonts/Geometria-Medium.woff",
+  "./assets/fonts/Geometria.woff",
+  "./assets/fonts/Montserrat-Bold.ttf",
+  "./assets/fonts/Montserrat-Medium.ttf",
+  "./assets/fonts/Montserrat-Regular.ttf",
+  "./assets/fonts/Montserrat-SemiBold.ttf",
+  "./assets/home/Plin-home.svg",
+  "./assets/home/WhatsAppplin.svg",
+  "./assets/home/avion-home.svg",
+  "./assets/home/beneficios-icon.svg",
+  "./assets/home/campana-icon.svg",
+  "./assets/home/cerdito-ahorro-icon.svg",
+  "./assets/home/estrella-home.svg",
+  "./assets/home/finanzas.svg",
+  "./assets/home/guardar-fav.svg",
+  "./assets/home/home-productos-alcancia.svg",
+  "./assets/home/home-productos-calendario.svg",
+  "./assets/home/home-productos-google-pay.svg",
+  "./assets/home/home-productos-inversiones.svg",
+  "./assets/home/home-productos-tarjeta-ojo.svg",
+  "./assets/home/home-productos-visa.svg",
+  "./assets/home/inicio-d-icon.svg",
+  "./assets/home/inicio-icon.svg",
+  "./assets/home/navigationbar.svg",
+  "./assets/home/novedad-home.svg",
+  "./assets/home/operaciones-d-icon.svg",
+  "./assets/home/para-ti-d-icon.svg",
+  "./assets/home/pig-icon.svg",
+  "./assets/home/tarjeta-home.svg",
+  "./assets/home/tarjeta-mis-inversiones.svg",
+  "./assets/iconicsnew/atras-cuenta.svg",
+  "./assets/iconicsnew/cuenta-datos.svg",
+  "./assets/icons/apple-touch-icon.png",
+  "./assets/icons/icon-192.png",
+  "./assets/icons/icon-512.png",
+  "./assets/lapiz-in.svg",
+  "./assets/login/banner-dolares-tipo-cambio.svg",
+  "./assets/login/banner-plinea-whatsapp-inferior.svg",
+  "./assets/login/banner-plinea-whatsapp.svg",
+  "./assets/login/candado-i-icon.svg",
+  "./assets/login/cuadro-login-icon.svg",
+  "./assets/login/cuadro-login2-icon.svg",
+  "./assets/login/huella-w-icon.svg",
+  "./assets/login/huella.svg",
+  "./assets/login/icono-error.svg",
+  "./assets/login/interbank-login.svg",
+  "./assets/login/login-qr.svg",
+  "./assets/mas-opciones-icon.svg",
+  "./assets/me-voy-de-viaje-icon.svg",
+  "./assets/menu-icon.svg",
+  "./assets/mi-perfil-icon.svg",
+  "./assets/mi-qr-icon.svg",
+  "./assets/mis-seguros-icon.svg",
+  "./assets/notificaciones-cuenta-icon.svg",
+  "./assets/ojo-abierto-icon.svg",
+  "./assets/ojo-abierto-w-icon.svg",
+  "./assets/ojo-cerrado-icon.svg",
+  "./assets/ojo-cerrado-w-icon.svg",
+  "./assets/operaciones-icon.svg",
+  "./assets/pagar-celular-icon.svg",
+  "./assets/plin/LogoYapeCuadrado.svg",
+  "./assets/plin/Lupa-icon.svg",
+  "./assets/plin/bcp-logoazul.svg",
+  "./assets/plin/bloquear-tarjeta-icon.svg",
+  "./assets/plin/borderinter.svg",
+  "./assets/plin/compartir-externo.svg",
+  "./assets/plin/contacto-persona.svg",
+  "./assets/plin/entidades-icon.svg",
+  "./assets/plin/ibk-v6-chanchito-rosado.svg",
+  "./assets/plin/ibk-v6-ojo-abierto.svg",
+  "./assets/plin/ibk-v6-ojo-cerrado.svg",
+  "./assets/plin/ibk-v6-tarjeta-verde.svg",
+  "./assets/plin/logoplin.svg",
+  "./assets/plin/more-contact.svg",
+  "./assets/plin/otroDestino.svg",
+  "./assets/plin/plin-contact.svg",
+  "./assets/plin/plin-logo-externo.svg",
+  "./assets/plin/plin-selector-billetera.svg",
+  "./assets/plin/plin-selector-cartera.svg",
+  "./assets/plin/plin-selector-plin.svg",
+  "./assets/plin/promos-plin.svg",
+  "./assets/plin/selector-soles-slider.svg",
+  "./assets/qr/mostrar-qr-icon.svg",
+  "./assets/qr/qr-p-icon.svg",
+  "./assets/qr/qr-w-icon.svg",
+  "./assets/qr/qrinter-icon.svg",
+  "./assets/qr/subir-qr-icon.svg",
+  "./assets/retiro-sin-tarjeta-icon.svg",
+  "./assets/servicios-icon.svg",
+  "./assets/servicios-p-icon.svg",
+  "./assets/shared/cerrar-w-icon.svg",
+  "./assets/shared/compartir-icon.svg",
+  "./assets/shared/equis-g-icon.svg",
+  "./assets/shared/flecha-atras.svg",
+  "./assets/shared/flecha-g-atras.svg",
+  "./assets/shared/flecha-icon.svg",
+  "./assets/shared/interbank-logo.svg",
+  "./assets/transferencias-icon.svg",
+  "./assets/transporte-p-icon.svg",
+  "./assets/ubicar-un-cajero-icon.svg",
+  "./index.html",
+  "./instalacion-acceso.js",
+  "./instalar.html",
+  "./manifest.webmanifest",
+  "./scripts/account/android-micuenta-scroll-fix-script-v163.js",
+  "./scripts/account/cuenta-movimientos-footer-measure-script-v162.js",
+  "./scripts/account/ibk-canales-script.js",
+  "./scripts/account/ibk-ios-safe-opciones-v7-script.js",
+  "./scripts/auth/ibk-contact-sync-bridge.js",
+  "./scripts/auth/ibk-contact-sync-supabase.js",
+  "./scripts/auth/ibk-credentials-v8-script.js",
+  "./scripts/auth/ibk-fingerprint-option-script-v1.js",
+  "./scripts/auth/ibk-ios-login-layout-detect.js",
+  "./scripts/auth/ibk-ios-login-viewport-stable-script-v1.js",
+  "./scripts/auth/ibk-login-error-script.js",
+  "./scripts/auth/ibk-login-preload-watchdog-v1.js",
+  "./scripts/auth/ibk-login-safe-v13-script.js",
+  "./scripts/auth/ibk-register-password-eye-v13-script.js",
+  "./scripts/auth/ibk-save-button-spinner-script.js",
+  "./scripts/core/angular-app.module.js",
+  "./scripts/core/firebase-app.module.js",
+  "./scripts/core/firebase-loader.js",
+  "./scripts/core/local-storage-accounts.js",
+  "./scripts/core/remote-services-ready.js",
+  "./scripts/core/splash-screen.js",
+  "./scripts/core/zone-runtime.module.js",
+  "./scripts/home/home-v142-same-responsive-script.js",
+  "./scripts/home/ibk-ios-home-tuning-script-v10.js",
+  "./scripts/home/ibk-iphone-home-fix-script-v4.js",
+  "./scripts/home/ibk-iphone-home-real-fix-script-v3.js",
+  "./scripts/install.js",
+  "./scripts/platform/android-status-bar-safe-v3.js",
+  "./scripts/platform/ibk-ios-route-entry-scroll-fix-v11.js",
+  "./scripts/platform/ibk-iphone-editable-fix-script-v6.js",
+  "./scripts/platform/ibk-iphone-operaciones-fix-script-v5.js",
+  "./scripts/plin/constancia-monto-color.js",
+  "./scripts/plin/demo-selector-swipe-close-script-v154.js",
+  "./scripts/plin/plin-cuenta-selector-integrado-v2.js",
+  "./scripts/plin/plin-pago-v9.js",
+  "./scripts/plin/plin-referencia-v2-js.js",
+  "./scripts/plin/plin-selector-original-busqueda.js",
+  "./scripts/plin/plin-v9-responsive.js",
+  "./scripts/plin/plin-visible-viewport-script.js",
+  "./scripts/qr/bank-qr-scan-sound.js",
+  "./scripts/qr/ibk-qr-v10-autocomplete-script.js",
+  "./styles/index.css",
+  "./styles/install.css"
+];
+
+const EXTERNAL_FILES = [
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/webfonts/fa-solid-900.woff2'
+];
+
+async function cacheInBatches(cache, urls, batchSize = 12) {
+  for (let index = 0; index < urls.length; index += batchSize) {
+    const batch = urls.slice(index, index + batchSize);
+    await Promise.allSettled(batch.map(url =>
+      cache.add(new Request(url, { cache: 'reload' }))
+    ));
+  }
+}
+
+async function cached(request) {
+  return (await caches.match(request)) ||
+    (await caches.match(request, { ignoreSearch: true }));
+}
+
+async function fetchWithTimeout(request, timeoutMs) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(request, { signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    for (const url of APP_SHELL) {
-      try { await cache.add(url); } catch (_) {}
-    }
+    await cache.addAll(CRITICAL_SHELL.map(url =>
+      new Request(url, { cache: 'reload' })
+    ));
+    const optional = OFFLINE_FILES.filter(url => !CRITICAL_SHELL.includes(url));
+    await cacheInBatches(cache, optional);
+    await cacheInBatches(cache, EXTERNAL_FILES, 2);
     await self.skipWaiting();
   })());
 });
@@ -14,51 +232,81 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)));
+    await Promise.all(keys
+      .filter(key => key.startsWith('interbank-pwa-') && key !== CACHE_NAME)
+      .map(key => caches.delete(key)));
+    if (self.registration.navigationPreload) {
+      await self.registration.navigationPreload.enable().catch(() => {});
+    }
     await self.clients.claim();
   })());
 });
 
 self.addEventListener('fetch', event => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  if (url.origin === self.location.origin) {
-    if (req.mode === 'navigate') {
-      event.respondWith((async () => {
-        try {
-          const fresh = await fetch(req);
+  const request = event.request;
+  if (request.method !== 'GET' || request.headers.has('range')) return;
+
+  const url = new URL(request.url);
+
+  if (request.mode === 'navigate') {
+    event.respondWith((async () => {
+      try {
+        const preload = await event.preloadResponse;
+        const fresh = preload || await fetchWithTimeout(request, 3500);
+        if (fresh && fresh.ok) {
           const cache = await caches.open(CACHE_NAME);
-          cache.put('./index.html', fresh.clone());
-          return fresh;
-        } catch (_) {
-          return (await caches.match(req)) || (await caches.match('./index.html'));
+          cache.put(request, fresh.clone()).catch(() => {});
         }
-      })());
-      return;
-    }
-    event.respondWith((async () => {
-      const cached = await caches.match(req);
-      if (cached) return cached;
-      try {
-        const fresh = await fetch(req);
-        const cache = await caches.open(CACHE_NAME);
-        cache.put(req, fresh.clone());
         return fresh;
       } catch (_) {
-        return cached || Response.error();
+        const direct = await cached(request);
+        if (direct) return direct;
+        if (/\/instalar\.html$/i.test(url.pathname)) {
+          const installer = await caches.match(INSTALL_URL);
+          if (installer) return installer;
+        }
+        return (await caches.match(INDEX_URL)) ||
+          (await caches.match('./')) ||
+          new Response('Aplicación no disponible sin conexión', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+          });
       }
     })());
-  } else {
-    event.respondWith((async () => {
-      try {
-        const fresh = await fetch(req);
-        const cache = await caches.open(CACHE_NAME);
-        try { cache.put(req, fresh.clone()); } catch (_) {}
-        return fresh;
-      } catch (_) {
-        return (await caches.match(req)) || Response.error();
-      }
-    })());
+    return;
   }
+
+  if (url.origin === self.location.origin) {
+    event.respondWith((async () => {
+      const hit = await cached(request);
+      if (hit) return hit;
+      try {
+        const fresh = await fetch(request);
+        if (fresh && fresh.ok && fresh.status === 200) {
+          const cache = await caches.open(CACHE_NAME);
+          cache.put(request, fresh.clone()).catch(() => {});
+        }
+        return fresh;
+      } catch (_) {
+        return (await cached(request)) || Response.error();
+      }
+    })());
+    return;
+  }
+
+  event.respondWith((async () => {
+    const hit = await cached(request);
+    if (hit) return hit;
+    try {
+      const fresh = await fetchWithTimeout(request, 8000);
+      if (fresh && fresh.ok) {
+        const cache = await caches.open(CACHE_NAME);
+        cache.put(request, fresh.clone()).catch(() => {});
+      }
+      return fresh;
+    } catch (_) {
+      return (await cached(request)) || Response.error();
+    }
+  })());
 });
+
