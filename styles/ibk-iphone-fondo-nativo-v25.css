@@ -1,0 +1,15 @@
+/* iPhone: el área superior muestra el fondo real de la vista.
+   No se agrega color, franja, overlay ni pseudo-elemento. */
+@supports (-webkit-touch-callout: none) {
+  html,
+  body,
+  app-root {
+    background-color:transparent !important;
+  }
+
+  html.ibk-ios-auth-status-green-v17 body::before,
+  html.ibk-ios-main-login-green-v21 body::before {
+    content:none !important;
+    display:none !important;
+  }
+}

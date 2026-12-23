@@ -11,28 +11,26 @@
   <!-- Este metadato se puede editar o borrar sin afectar diseño ni compartir. -->
   <style id="ibk-pwa-root-color">
     html,body{background-color:transparent}
-    html.ibk-ios-preboot,html.ibk-ios-preboot body{background-color:#05BF4F!important}
-    html.ibk-ios-preboot #splash{background:#05BF4F!important}
   </style>
-  <script id="ibk-ios-preboot-color-v21">
+  <script id="ibk-ios-fondo-nativo-v25">
     (function(){
       var ua=navigator.userAgent||'';
       var isiOS=/iPad|iPhone|iPod/i.test(ua)||
         (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
       if(!isiOS)return;
-      document.documentElement.classList.add('ibk-ios-preboot');
       var meta=document.querySelector('meta[name="theme-color"]');
-      if(meta)meta.setAttribute('content','#05BF4F');
+      if(meta)meta.remove();
+      document.documentElement.style.removeProperty('background-color');
     })();
   </script>
   
   <script src="./instalacion-acceso.js"></script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="./styles/index.css?v=24">
+  <link rel="stylesheet" href="./styles/index.css?v=25">
   <link rel="stylesheet" href="./styles/ibk-iphone-sin-franja-global-v22.css">
   <link rel="stylesheet" href="./styles/ibk-iphone-colores-nativos-v23.css">
-  <link rel="stylesheet" href="./styles/ibk-iphone-color-automatico-v24.css">
+  <link rel="stylesheet" href="./styles/ibk-iphone-fondo-nativo-v25.css">
 <noscript></noscript>
 
 <script src="./scripts/core/local-storage-accounts.js"></script>
@@ -235,10 +233,6 @@
 
 
 
-
-
-
-<script id="ibk-ios-color-superior-auto-v24" src="./scripts/platform/ibk-ios-color-superior-auto-v24.js"></script>
 
 
 
