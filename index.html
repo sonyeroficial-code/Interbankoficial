@@ -9,12 +9,27 @@
 
   <meta name="theme-color" content="#05BF4F">
   <!-- Este metadato se puede editar o borrar sin afectar diseño ni compartir. -->
-  <style id="ibk-pwa-root-color">html,body{background-color:#05BF4F}</style>
+  <style id="ibk-pwa-root-color">
+    html,body{background-color:#05BF4F}
+    html.ibk-ios-preboot,html.ibk-ios-preboot body{background-color:#00A653!important}
+    html.ibk-ios-preboot #splash{background:#00A653!important}
+  </style>
+  <script id="ibk-ios-preboot-color-v19">
+    (function(){
+      var ua=navigator.userAgent||'';
+      var isiOS=/iPad|iPhone|iPod/i.test(ua)||
+        (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+      if(!isiOS)return;
+      document.documentElement.classList.add('ibk-ios-preboot');
+      var meta=document.querySelector('meta[name="theme-color"]');
+      if(meta)meta.setAttribute('content','#00A653');
+    })();
+  </script>
   
   <script src="./instalacion-acceso.js"></script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="./styles/index.css">
+  <link rel="stylesheet" href="./styles/index.css?v=19">
 <noscript></noscript>
 
 <script src="./scripts/core/local-storage-accounts.js"></script>

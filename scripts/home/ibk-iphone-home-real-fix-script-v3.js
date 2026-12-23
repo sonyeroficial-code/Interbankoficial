@@ -42,6 +42,9 @@
     if(meta.getAttribute('content') !== color){
       meta.setAttribute('content', color);
     }
+    if(active || authGreen || tieneOpciones || tieneOperaciones){
+      document.documentElement.classList.remove('ibk-ios-preboot');
+    }
   }
 
   if(document.readyState === 'loading'){
