@@ -1,4 +1,4 @@
-const CACHE_NAME = 'interbank-pwa-offline-total-51';
+const CACHE_NAME = 'interbank-pwa-offline-total-52';
 const INDEX_URL = './index.html';
 const INSTALL_URL = './instalar.html';
 
@@ -172,6 +172,7 @@ const OFFLINE_FILES = [
   "./scripts/install.js",
   "./scripts/platform/android-status-bar-safe-v3.js",
   "./scripts/platform/ibk-ios-route-entry-scroll-fix-v11.js",
+  "./scripts/platform/ibk-ios-color-superior-auto-v24.js",
   "./scripts/platform/ibk-iphone-editable-fix-script-v6.js",
   "./scripts/platform/ibk-iphone-operaciones-fix-script-v5.js",
   "./scripts/plin/constancia-monto-color.js",
@@ -185,6 +186,7 @@ const OFFLINE_FILES = [
   "./scripts/qr/bank-qr-scan-sound.js",
   "./scripts/qr/ibk-qr-v10-autocomplete-script.js",
   "./styles/index.css",
+  "./styles/ibk-iphone-color-automatico-v24.css",
   "./styles/ibk-iphone-colores-nativos-v23.css",
   "./styles/ibk-iphone-sin-franja-global-v22.css",
   "./styles/install.css"

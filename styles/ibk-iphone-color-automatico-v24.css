@@ -1,0 +1,14 @@
+/* Solo conserva el color natural del splash durante la carga.
+   Después, JavaScript copia el color real de la pantalla activa. */
+@supports (-webkit-touch-callout: none) {
+  html.ibk-ios-preboot,
+  html.ibk-ios-preboot body {
+    background-color:#05bf4f !important;
+  }
+
+  html.ibk-ios-auth-status-green-v17 body::before,
+  html.ibk-ios-main-login-green-v21 body::before {
+    content:none !important;
+    display:none !important;
+  }
+}
