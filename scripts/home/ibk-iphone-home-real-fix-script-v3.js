@@ -33,19 +33,16 @@
     var tieneCambiarClave = !!document.querySelector('app-cambiarpassword');
     var tieneOpciones = !!document.querySelector('app-opciones');
     var tieneOperaciones = !!document.querySelector('app-operaciones');
-    var authDarkGreen = tieneLoginUsuario || tieneCrearCuenta ||
+    var authGreen = tieneLogin || tieneLoginUsuario || tieneCrearCuenta ||
       tieneRecuperar || tieneCambiarClave;
-    var greenRouteReady = active || tieneLogin || authDarkGreen ||
-      tieneOpciones || tieneOperaciones;
-    var preboot = document.documentElement.classList.contains('ibk-ios-preboot');
-    document.documentElement.classList.toggle('ibk-ios-auth-green-v16',authDarkGreen);
-    document.documentElement.classList.toggle('ibk-ios-auth-status-green-v17',authDarkGreen);
-    var color = authDarkGreen ? '#00A653' :
-      ((preboot || active || tieneLogin || tieneOpciones || tieneOperaciones) ? '#05BF4F' : '#FFFFFF');
+    document.documentElement.classList.toggle('ibk-ios-auth-green-v16',authGreen);
+    document.documentElement.classList.toggle('ibk-ios-auth-status-green-v17',authGreen);
+    var color = authGreen ? '#00A653' :
+      ((active || tieneOpciones || tieneOperaciones) ? '#05BF4F' : '#FFFFFF');
     if(meta.getAttribute('content') !== color){
       meta.setAttribute('content', color);
     }
-    if(greenRouteReady){
+    if(active || authGreen || tieneOpciones || tieneOperaciones){
       document.documentElement.classList.remove('ibk-ios-preboot');
     }
   }
