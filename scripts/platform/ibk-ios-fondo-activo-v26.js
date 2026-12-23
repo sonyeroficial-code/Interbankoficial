@@ -102,6 +102,20 @@
 
   function detectarColor(){
     if(splashVisible()) return '#05BF4F';
+
+    var plin = document.querySelector('app-plin');
+    if(visible(plin)){
+      var pago = plin.querySelector('.bienvenida-box.plin-pago-activo');
+      if(visible(pago)) return '#FFFFFF';
+      var contactos = plin.querySelector('.bienvenida-box.plin-contactos-activo');
+      if(visible(contactos)){
+        var pantalla = contactos.querySelector('.plin-contactos-pantalla');
+        var verde = pantalla ? window.getComputedStyle(pantalla)
+          .getPropertyValue('--plin-ref-verde').trim() : '';
+        return verde || '#00C84F';
+      }
+    }
+
     return colorDeRuta(rutaActiva());
   }
 
