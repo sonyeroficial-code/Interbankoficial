@@ -3946,9 +3946,24 @@ app-plin:has(> .bienvenida-box.plin-pago-activo) > .flex > .alerta:has(.demo-sel
 @supports (-webkit-touch-callout: none) {
   html:has(app-ibk-login),
   html:has(app-ibk-login) body,
+  html:has(app-login-user),
+  html:has(app-login-user) body,
+  html:has(app-registrar-user),
+  html:has(app-registrar-user) body,
+  html:has(app-recuperar-password),
+  html:has(app-recuperar-password) body,
+  html:has(app-cambiarpassword),
+  html:has(app-cambiarpassword) body,
   html:has(app-opciones .opciones-page.ibk-opciones-activo),
   html:has(app-opciones .opciones-page.ibk-opciones-activo) body {
     background-color: #05bf4f !important;
+  }
+
+  app-login-user,
+  app-registrar-user,
+  app-recuperar-password,
+  app-cambiarpassword {
+    background-color:#05bf4f !important;
   }
 
 }

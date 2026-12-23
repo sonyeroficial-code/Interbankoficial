@@ -27,9 +27,14 @@
     /* Mantener verde la barra solo en las vistas que tienen cabecera verde.
        Evitar reescribir el meta con el mismo valor: hay un observador de atributos. */
     var tieneLogin = !!document.querySelector('app-ibk-login');
+    var tieneLoginUsuario = !!document.querySelector('app-login-user');
+    var tieneCrearCuenta = !!document.querySelector('app-registrar-user');
+    var tieneRecuperar = !!document.querySelector('app-recuperar-password');
+    var tieneCambiarClave = !!document.querySelector('app-cambiarpassword');
     var tieneOpciones = !!document.querySelector('app-opciones');
     var tieneOperaciones = !!document.querySelector('app-operaciones');
-    var color = (active || tieneLogin || tieneOpciones || tieneOperaciones) ? '#05BF4F' : '#FFFFFF';
+    var color = (active || tieneLogin || tieneLoginUsuario || tieneCrearCuenta ||
+      tieneRecuperar || tieneCambiarClave || tieneOpciones || tieneOperaciones) ? '#05BF4F' : '#FFFFFF';
     if(meta.getAttribute('content') !== color){
       meta.setAttribute('content', color);
     }
