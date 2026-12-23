@@ -1,4 +1,4 @@
-const CACHE_NAME = 'interbank-pwa-offline-total-56';
+const CACHE_NAME = 'interbank-pwa-offline-total-57';
 const INDEX_URL = './index.html';
 const INSTALL_URL = './instalar.html';
 
@@ -177,6 +177,7 @@ const OFFLINE_FILES = [
   "./scripts/platform/ibk-iphone-operaciones-fix-script-v5.js",
   "./scripts/plin/constancia-monto-color.js",
   "./scripts/plin/ibk-ios-plin-fondo-v27.js",
+  "./scripts/plin/ibk-plin-edit-recipient-next-v29.js",
   "./scripts/plin/demo-selector-swipe-close-script-v154.js",
   "./scripts/plin/plin-cuenta-selector-integrado-v2.js",
   "./scripts/plin/plin-pago-v9.js",
