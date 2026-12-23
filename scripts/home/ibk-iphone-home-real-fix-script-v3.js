@@ -37,7 +37,8 @@
       tieneRecuperar || tieneCambiarClave;
     document.documentElement.classList.toggle('ibk-ios-auth-green-v16',authGreen);
     document.documentElement.classList.toggle('ibk-ios-auth-status-green-v17',authGreen);
-    var color = (active || authGreen || tieneOpciones || tieneOperaciones) ? '#05BF4F' : '#FFFFFF';
+    var color = authGreen ? '#00A653' :
+      ((active || tieneOpciones || tieneOperaciones) ? '#05BF4F' : '#FFFFFF');
     if(meta.getAttribute('content') !== color){
       meta.setAttribute('content', color);
     }
