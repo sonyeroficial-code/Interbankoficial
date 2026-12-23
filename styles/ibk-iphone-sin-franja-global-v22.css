@@ -1,0 +1,8 @@
+/* iPhone: no dibujar una franja fija sobre todas las pantallas.
+   El área superior queda libre para usar el color propio de cada vista. */
+html.ibk-ios-auth-status-green-v17 body::before,
+html.ibk-ios-main-login-green-v21 body::before {
+  content:none !important;
+  display:none !important;
+  background:transparent !important;
+}

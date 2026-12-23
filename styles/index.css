@@ -4002,24 +4002,6 @@ app-plin:has(> .bienvenida-box.plin-pago-activo) > .flex > .alerta:has(.demo-sel
     background-color:#00a653 !important;
   }
 
-  /* Franja sólida detrás del reloj y la batería únicamente en las
-     pantallas de acceso. Evita que el fondo claro del componente se vea
-     dentro del área segura superior del iPhone. */
-  html.ibk-ios-auth-status-green-v17 body::before {
-    content:"" !important;
-    position:fixed !important;
-    z-index:2147483647 !important;
-    top:0 !important;
-    left:0 !important;
-    right:0 !important;
-    width:100% !important;
-    height:max(env(safe-area-inset-top, 0px), 20px) !important;
-    margin:0 !important;
-    padding:0 !important;
-    background:#00a653 !important;
-    pointer-events:none !important;
-  }
-
   /* Ajuste aislado: solo la pantalla principal de clave Interbank usa el
      verde claro. Registro, recuperación y cambio de clave conservan intacta
      la lógica estable de la versión anterior. */
@@ -4028,10 +4010,6 @@ app-plin:has(> .bienvenida-box.plin-pago-activo) > .flex > .alerta:has(.demo-sel
   html.ibk-ios-main-login-green-v21 app-root,
   html.ibk-ios-main-login-green-v21 app-ibk-login {
     background-color:#05bf4f !important;
-  }
-
-  html.ibk-ios-main-login-green-v21 body::before {
-    background:#05bf4f !important;
   }
 
 }

@@ -42,7 +42,6 @@
     var preboot = document.documentElement.classList.contains('ibk-ios-preboot');
 
     document.documentElement.classList.toggle('ibk-ios-auth-green-v16',authGreen);
-    document.documentElement.classList.toggle('ibk-ios-auth-status-green-v17',authGreen);
     document.documentElement.classList.toggle('ibk-ios-main-login-green-v21',mainLoginGreen);
 
     var color = mainLoginGreen ? '#05BF4F' :
