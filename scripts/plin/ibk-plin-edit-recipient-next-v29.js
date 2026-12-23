@@ -1,165 +1,260 @@
 (function(){
   'use strict';
-  if(window.__ibkPlinEditRecipientNextV29) return;
-  window.__ibkPlinEditRecipientNextV29 = true;
 
-  function clean(v){
-    return String(v == null ? '' : v).replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim();
+  if(window.__ibkPlinScanEditFlowV30) return;
+  window.__ibkPlinScanEditFlowV30 = true;
+
+  var replaying = false;
+  var scheduled = false;
+
+  function clean(value){
+    return String(value == null ? '' : value)
+      .replace(/\u00a0/g,' ')
+      .replace(/\s+/g,' ')
+      .trim();
   }
 
   function visible(el){
     if(!el) return false;
     try{
-      var cs = getComputedStyle(el);
-      return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getClientRects().length > 0;
-    }catch(e){ return true; }
+      var style = getComputedStyle(el);
+      return style.display !== 'none' &&
+             style.visibility !== 'hidden' &&
+             el.getClientRects().length > 0;
+    }catch(_){
+      return true;
+    }
   }
 
-  function getPago(){
-    var plin = document.querySelector('app-plin');
-    if(!plin) return null;
-    var pago = plin.querySelector('.bienvenida-box.plin-pago-activo .plin-pago-paso') ||
-               plin.querySelector('.plin-pago-paso');
-    return visible(pago) ? pago : null;
-  }
-
-  function getNameInput(pago){
-    if(!pago) return null;
-    return pago.querySelector('.plin-receptor-original input#nombre') ||
-           pago.querySelector('.plin-receptor-original input[name="nombre"]') ||
-           pago.querySelector('.plin-receptor-original input') ||
-           pago.querySelector('input#nombre');
-  }
-
-  function getNextButton(pago){
-    if(!pago) return null;
-    return pago.querySelector('.plin-boton-original') ||
-           Array.prototype.find.call(pago.querySelectorAll('button'), function(b){
-             return /siguiente|continuar|pagar|transferir|enviar|confirmar/i.test(clean(b.textContent));
-           });
-  }
-
-  function setNativeValue(el, value){
-    if(!el) return;
+  function nativeValue(input, value){
+    if(!input) return;
     try{
-      var desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
-      if(desc && desc.set) desc.set.call(el, value); else el.value = value;
-    }catch(e){ try{ el.value = value; }catch(_){} }
+      var proto = Object.getPrototypeOf(input);
+      var desc = proto && Object.getOwnPropertyDescriptor(proto, 'value');
+      if(!desc || !desc.set){
+        desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+      }
+      if(desc && desc.set) desc.set.call(input, value);
+      else input.value = value;
+    }catch(_){
+      try{ input.value = value; }catch(__){}
+    }
   }
 
-  function syncRecipient(input){
-    if(!input) return '';
-    var name = clean(input.value);
+  function dispatchModel(input){
+    if(!input) return;
+    var value = input.value;
+    nativeValue(input, value);
+    try{ input.dispatchEvent(new Event('input', {bubbles:true})); }catch(_){}
+    try{ input.dispatchEvent(new Event('change', {bubbles:true})); }catch(_){}
+  }
+
+  function getContext(){
+    var app = document.querySelector('app-plin');
+    if(!app || !visible(app)) return null;
+
+    var name = app.querySelector('.mt-3 input#nombre') ||
+               app.querySelector('input#nombre');
+    if(!name || !visible(name)) return null;
+
+    var step = name.closest('.mt-3') || name.parentElement;
+    if(!step) return null;
+
+    var amount = step.querySelector('input[type="number"]') ||
+                 step.querySelector('input.ncuenta');
+
+    var next = step.querySelector('button.siguiente') ||
+               Array.prototype.find.call(step.querySelectorAll('button'), function(btn){
+                 return /siguiente|plinear|continuar|confirmar/i.test(clean(btn.textContent));
+               });
+
+    if(!next) return null;
+
+    return {app:app, step:step, name:name, amount:amount, next:next};
+  }
+
+  function keepRecipientEditable(ctx){
+    var input = ctx && ctx.name;
+    if(!input) return;
+
+    try{ input.removeAttribute('readonly'); }catch(_){}
+    try{ input.removeAttribute('disabled'); }catch(_){}
+    try{
+      input.readOnly = false;
+      input.disabled = false;
+      input.setAttribute('autocomplete','off');
+      input.setAttribute('autocapitalize','words');
+      input.setAttribute('spellcheck','false');
+      input.setAttribute('aria-label','Editar destinatario');
+      input.style.setProperty('pointer-events','auto','important');
+      input.style.setProperty('user-select','text','important');
+      input.style.setProperty('-webkit-user-select','text','important');
+      input.style.setProperty('touch-action','manipulation','important');
+      input.style.setProperty('cursor','text','important');
+    }catch(_){}
+
+    if(input.dataset.ibkPlinRecipientV30 === '1') return;
+    input.dataset.ibkPlinRecipientV30 = '1';
+
+    var sync = function(){ syncRecipient(ctx); };
+    input.addEventListener('input', sync, true);
+    input.addEventListener('change', sync, true);
+    input.addEventListener('blur', sync, true);
+    input.addEventListener('compositionend', sync, true);
+
+    input.addEventListener('focus', function(){
+      try{
+        var end = String(input.value || '').length;
+        input.setSelectionRange(end, end);
+      }catch(_){}
+    }, false);
+  }
+
+  function syncRecipient(ctx){
+    if(!ctx || !ctx.name) return '';
+    var name = clean(ctx.name.value);
     if(!name) return '';
 
-    // Mantener el nombre editado en los puentes que usan los flujos QR/Plin/constancia.
-    try{ window.__bridgeRecipientName = name; }catch(e){}
-    try{ window.__nombreDestinoActualCompleto = name; }catch(e){}
-    try{ window.__ibkPlinEditedRecipient = name; }catch(e){}
+    dispatchModel(ctx.name);
+
+    try{ window.__bridgeRecipientName = name; }catch(_){}
+    try{ window.__nombreDestinoActualCompleto = name; }catch(_){}
+    try{ window.__ibkPlinEditedRecipient = name; }catch(_){}
     try{
       if(window.__lastRecipient && typeof window.__lastRecipient === 'object'){
         window.__lastRecipient.nombre = name;
         window.__lastRecipient.name = name;
       }
-    }catch(e){}
+    }catch(_){}
 
-    // Angular escucha input/change; volver a escribir con el setter nativo evita que
-    // el valor visual quede separado del modelo cuando el nombre vino del scanner.
-    var current = input.value;
-    setNativeValue(input, current);
-    try{ input.dispatchEvent(new Event('input',{bubbles:true})); }catch(e){}
-    try{ input.dispatchEvent(new Event('change',{bubbles:true})); }catch(e){}
     return name;
   }
 
-  function makeEditable(input){
-    if(!input) return;
-    try{ input.removeAttribute('readonly'); }catch(e){}
-    try{ input.removeAttribute('disabled'); }catch(e){}
-    try{ input.readOnly = false; input.disabled = false; }catch(e){}
-    try{ input.setAttribute('autocomplete','off'); }catch(e){}
-    try{ input.setAttribute('autocapitalize','words'); }catch(e){}
-    try{ input.style.setProperty('pointer-events','auto','important'); }catch(e){}
-    try{ input.style.setProperty('user-select','text','important'); }catch(e){}
-    try{ input.style.setProperty('-webkit-user-select','text','important'); }catch(e){}
-    try{ input.style.setProperty('cursor','text','important'); }catch(e){}
-  }
-
-  function commit(pago){
-    var input = getNameInput(pago);
-    if(!input) return '';
-    var name = syncRecipient(input);
-    try{ input.blur(); }catch(e){}
+  function closeKeyboard(ctx){
+    syncRecipient(ctx);
+    try{ ctx.name.blur(); }catch(_){}
     try{
-      var ae = document.activeElement;
-      if(ae && ae !== document.body && typeof ae.blur === 'function') ae.blur();
-    }catch(e){}
-    return name;
+      var active = document.activeElement;
+      if(active && active !== document.body && typeof active.blur === 'function') active.blur();
+    }catch(_){}
   }
 
-  function bind(pago){
-    if(!pago) return;
-    var input = getNameInput(pago);
-    var btn = getNextButton(pago);
-    if(!input || !btn) return;
+  function routeSignature(){
+    try{return location.pathname + location.search + location.hash;}catch(_){return '';}
+  }
 
-    makeEditable(input);
+  function replayOriginalClick(ctx, before){
+    if(!ctx || !ctx.next || ctx.next.disabled) return;
+    setTimeout(function(){
+      if(routeSignature() !== before) return;
+      if(replaying) return;
+      replaying = true;
+      try{ ctx.next.click(); }catch(_){}
+      setTimeout(function(){ replaying = false; }, 0);
+    }, 70);
+  }
 
-    if(input.dataset.ibkPlinEditRecipientV29 !== '1'){
-      input.dataset.ibkPlinEditRecipientV29 = '1';
-      input.addEventListener('input', function(){
-        try{ window.__ibkPlinEditedRecipient = clean(input.value); }catch(e){}
-      }, true);
-      input.addEventListener('change', function(){ syncRecipient(input); }, true);
-      input.addEventListener('blur', function(){ syncRecipient(input); }, true);
-      input.addEventListener('focus', function(){
-        try{ input.select(); }catch(e){}
-      }, false);
-    }
+  function bindNext(ctx){
+    var btn = ctx && ctx.next;
+    if(!btn || btn.dataset.ibkPlinNextV30 === '1') return;
+    btn.dataset.ibkPlinNextV30 = '1';
 
-    if(btn.dataset.ibkPlinNextV29 !== '1'){
-      btn.dataset.ibkPlinNextV29 = '1';
-      var touchStartedWhileEditing = false;
+    // El fallo real ocurre cuando el teclado esta abierto: el viewport cambia
+    // entre touchstart y click, y el navegador puede cancelar el click Angular.
+    // Ejecutamos el click nativo nosotros solo en ese caso.
+    btn.addEventListener('touchstart', function(ev){
+      if(replaying) return;
+      var active = document.activeElement;
+      var editingRecipient = active === ctx.name;
+      var editingInsideStep = !!(active && ctx.step.contains(active) &&
+        /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName || ''));
+      if(!editingRecipient && !editingInsideStep) return;
 
-      // En Android/iPhone, si el teclado esta abierto el primer toque puede gastarse
-      // solamente en cerrar el teclado. En ese caso cerramos, sincronizamos y lanzamos
-      // UNA vez el click original del boton para que Angular siga a la constancia.
-      btn.addEventListener('touchstart', function(ev){
-        var ae = document.activeElement;
-        touchStartedWhileEditing = !!(ae && ae === input);
-        if(touchStartedWhileEditing){
-          ev.preventDefault();
-          commit(pago);
-          setTimeout(function(){
-            try{ btn.click(); }catch(e){}
-          }, 80);
-        }
-      }, {capture:true, passive:false});
+      var before = routeSignature();
+      ev.preventDefault();
+      try{ ev.stopPropagation(); }catch(_){}
+      closeKeyboard(ctx);
+      replayOriginalClick(ctx, before);
+    }, {capture:true, passive:false});
 
-      btn.addEventListener('pointerdown', function(ev){
-        if(ev.pointerType === 'touch') return;
-        commit(pago);
-      }, true);
+    btn.addEventListener('pointerdown', function(ev){
+      if(replaying || ev.pointerType === 'touch') return;
+      closeKeyboard(ctx);
+    }, true);
 
-      btn.addEventListener('mousedown', function(){ commit(pago); }, true);
-      btn.addEventListener('click', function(){
-        touchStartedWhileEditing = false;
-        commit(pago);
-      }, true);
-    }
+    btn.addEventListener('mousedown', function(){
+      if(!replaying) closeKeyboard(ctx);
+    }, true);
+
+    btn.addEventListener('click', function(){
+      if(!replaying) syncRecipient(ctx);
+    }, true);
+  }
+
+  function findDestinationControl(ctx){
+    if(!ctx || !ctx.step) return null;
+    var controls = Array.prototype.slice.call(ctx.step.querySelectorAll('.elegircta'));
+    if(!controls.length) return null;
+
+    var exact = controls.find(function(el){
+      var t = clean(el.textContent).toLowerCase();
+      return /plin|yape|bcp|interbank|bbva|scotiabank|falabella|pichincha|destino|cambiar|seleccionar/.test(t);
+    });
+    return exact || controls[0];
+  }
+
+  function bindDestination(ctx){
+    var control = findDestinationControl(ctx);
+    if(!control || control.dataset.ibkPlinDestinationV30 === '1') return;
+    control.dataset.ibkPlinDestinationV30 = '1';
+    try{ control.style.setProperty('pointer-events','auto','important'); }catch(_){}
+
+    control.addEventListener('touchstart', function(ev){
+      if(replaying) return;
+      var active = document.activeElement;
+      if(active !== ctx.name) return;
+
+      ev.preventDefault();
+      try{ ev.stopPropagation(); }catch(_){}
+      closeKeyboard(ctx);
+      setTimeout(function(){
+        replaying = true;
+        try{ control.click(); }catch(_){}
+        setTimeout(function(){ replaying = false; }, 0);
+      }, 60);
+    }, {capture:true, passive:false});
   }
 
   function install(){
-    var pago = getPago();
-    if(pago) bind(pago);
+    scheduled = false;
+    var ctx = getContext();
+    if(!ctx) return;
+    keepRecipientEditable(ctx);
+    bindNext(ctx);
+    bindDestination(ctx);
   }
 
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install, {once:true});
-  else install();
-  window.addEventListener('load', install, {once:true});
-  [100,250,500,900,1500,2500,4000,6500,9000].forEach(function(ms){ setTimeout(install,ms); });
+  function schedule(){
+    if(scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(install);
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', schedule, {once:true});
+  }else{
+    schedule();
+  }
+  window.addEventListener('load', schedule, {once:true});
+  [120,300,650,1100,1800,3000,5000,8000,12000].forEach(function(ms){ setTimeout(schedule,ms); });
+
   try{
-    var mo = new MutationObserver(function(){ install(); });
-    mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','readonly','disabled']});
-  }catch(e){}
+    var observer = new MutationObserver(schedule);
+    observer.observe(document.documentElement, {
+      childList:true,
+      subtree:true,
+      attributes:true,
+      attributeFilter:['class','disabled','readonly']
+    });
+  }catch(_){}
 })();

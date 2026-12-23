@@ -31,7 +31,7 @@
       // Guarda una altura de diseño estable, obtenida antes de abrir el teclado.
       // Cuando aparece el teclado mostramos una región desplazable de esa misma
       // pantalla, en lugar de comprimir o superponer sus bloques.
-      const pagoFocus = root.querySelector('.plin-monto-original input:focus, .plin-pago-mensaje:focus');
+      const pagoFocus = root.querySelector('.plin-receptor-original input#nombre:focus, input#nombre:focus, .plin-monto-original input:focus, .plin-pago-mensaje:focus');
       const pagoWidth = Math.round(viewport ? viewport.width : window.innerWidth);
       const pagoPriorWidth = Number(root.dataset.plinPagoBaseWidth || 0);
       const pagoBase = root.style.getPropertyValue('--plin-pago-base-vh');
