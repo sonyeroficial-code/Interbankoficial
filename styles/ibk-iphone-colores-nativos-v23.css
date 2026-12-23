@@ -1,0 +1,24 @@
+/* iPhone: anular cualquier color global heredado de versiones anteriores.
+   Cada componente conserva y muestra únicamente su propio fondo. */
+@supports (-webkit-touch-callout: none) {
+  html,
+  body,
+  app-root,
+  html.ibk-ios-preboot,
+  html.ibk-ios-preboot body,
+  html.ibk-ios-auth-green-v16,
+  html.ibk-ios-auth-green-v16 body,
+  html.ibk-ios-auth-green-v16 app-root,
+  html.ibk-ios-main-login-green-v21,
+  html.ibk-ios-main-login-green-v21 body,
+  html.ibk-ios-main-login-green-v21 app-root {
+    background-color:transparent !important;
+  }
+
+  html.ibk-ios-auth-status-green-v17 body::before,
+  html.ibk-ios-main-login-green-v21 body::before {
+    content:none !important;
+    display:none !important;
+    background:transparent !important;
+  }
+}

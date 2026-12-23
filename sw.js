@@ -1,4 +1,4 @@
-const CACHE_NAME = 'interbank-pwa-offline-total-50';
+const CACHE_NAME = 'interbank-pwa-offline-total-51';
 const INDEX_URL = './index.html';
 const INSTALL_URL = './instalar.html';
 
@@ -185,6 +185,7 @@ const OFFLINE_FILES = [
   "./scripts/qr/bank-qr-scan-sound.js",
   "./scripts/qr/ibk-qr-v10-autocomplete-script.js",
   "./styles/index.css",
+  "./styles/ibk-iphone-colores-nativos-v23.css",
   "./styles/ibk-iphone-sin-franja-global-v22.css",
   "./styles/install.css"
 ];
