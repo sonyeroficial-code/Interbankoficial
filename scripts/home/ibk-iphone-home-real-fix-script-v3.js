@@ -33,8 +33,10 @@
     var tieneCambiarClave = !!document.querySelector('app-cambiarpassword');
     var tieneOpciones = !!document.querySelector('app-opciones');
     var tieneOperaciones = !!document.querySelector('app-operaciones');
-    var color = (active || tieneLogin || tieneLoginUsuario || tieneCrearCuenta ||
-      tieneRecuperar || tieneCambiarClave || tieneOpciones || tieneOperaciones) ? '#05BF4F' : '#FFFFFF';
+    var authGreen = tieneLogin || tieneLoginUsuario || tieneCrearCuenta ||
+      tieneRecuperar || tieneCambiarClave;
+    document.documentElement.classList.toggle('ibk-ios-auth-green-v16',authGreen);
+    var color = (active || authGreen || tieneOpciones || tieneOperaciones) ? '#05BF4F' : '#FFFFFF';
     if(meta.getAttribute('content') !== color){
       meta.setAttribute('content', color);
     }
