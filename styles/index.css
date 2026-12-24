@@ -4052,7 +4052,7 @@ app-qrcontacto .ibk-qr-v10-status[data-state="pending"]{background:#fff0f0;color
     margin-bottom: 0 !important;
   }
   html.ibk-ios-home-v4 app-home .bienvenida-box.homeV142Ready app-footer .footer > div:nth-child(3) > div {
-    transform: translateY(-3vw) !important;
+    transform: translateY(-5.5vw) !important;
     margin-bottom: 0 !important;
   }
 }
@@ -4078,3 +4078,5 @@ app-qrcontacto .ibk-qr-v10-status[data-state="pending"]{background:#fff0f0;color
 }
 
 /* iPhone Inicio IOSHOME66: iconos 2vw mas arriba; Operaciones y Android intactos. */
+
+/* IOSHOME67: ajuste visible adicional (~10px más alto respecto al 66 en iPhone 390px). */
