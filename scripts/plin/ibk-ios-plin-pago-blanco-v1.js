@@ -11,6 +11,21 @@
   var pagoAnterior = false;
   var barraAnterior = false;
   var metaGuardada = null;
+  var overlaySuperior = null;
+
+  function activarOverlaySuperior(){
+    if(!document.body) return;
+    if(!overlaySuperior){
+      overlaySuperior = document.createElement('div');
+      overlaySuperior.className = 'ibk-ios-plin-top-white-overlay';
+      overlaySuperior.setAttribute('aria-hidden', 'true');
+    }
+    if(!overlaySuperior.isConnected) document.body.appendChild(overlaySuperior);
+  }
+
+  function quitarOverlaySuperior(){
+    if(overlaySuperior && overlaySuperior.isConnected) overlaySuperior.remove();
+  }
 
   function obtenerMeta(nombre){
     return document.querySelector('meta[name="' + nombre + '"]');
@@ -123,6 +138,7 @@
     if(activo){
       activarBarraBlanca();
       html.classList.add('ibk-ios-plin-top-white');
+      activarOverlaySuperior();
       // Evita que el fondo verde heredado de Home vuelva a cubrir la barra
       // superior mientras cualquiera de las dos vistas de Plin está activa.
       elementosDeFondoSuperior().forEach(forzarBlanco);
@@ -139,6 +155,7 @@
     if(!activo && (pagoAnterior || barraAnterior)){
       html.classList.remove('ibk-ios-plin-pago-bg');
       html.classList.remove('ibk-ios-plin-pago-scroll');
+      quitarOverlaySuperior();
       restaurar();
       restaurarBarra();
     }

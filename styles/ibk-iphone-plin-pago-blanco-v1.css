@@ -30,6 +30,20 @@ html.ibk-ios-plin-top-white app-plin .plin-contactos-pantalla .plin-contactos-ca
   background: #f0f2f3 !important;
 }
 
+/* La barra de estado del iPhone es translúcida; esta franja blanca queda
+   debajo de ella solo mientras una vista Plin está abierta. */
+html.ibk-ios-plin-top-white .ibk-ios-plin-top-white-overlay {
+  position: fixed !important;
+  z-index: 2147483647 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: max(env(safe-area-inset-top, 0px), 48px) !important;
+  min-height: 48px !important;
+  background: #fff !important;
+  pointer-events: none !important;
+}
+
 /* El formulario usa elementos posicionados; en iPhone agregamos un área real
    de desplazamiento para que el saldo y el chanchito no queden debajo del
    botón fijo. Android conserva el comportamiento original. */
