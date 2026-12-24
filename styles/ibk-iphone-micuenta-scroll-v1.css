@@ -1,0 +1,40 @@
+/* iPhone: Mi Cuenta necesita un contenedor en columna para que el bloque
+   interno pueda ocupar el viewport restante y desplazarse de forma natural. */
+@supports (-webkit-touch-callout: none) {
+  app-micuenta {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  app-micuenta .mic-header {
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
+  }
+
+  app-micuenta .mic-content {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+    overscroll-behavior-y: contain !important;
+    box-sizing: border-box !important;
+    padding-bottom: calc(14vh + env(safe-area-inset-bottom, 0px)) !important;
+    scrollbar-width: none !important;
+  }
+
+  app-micuenta .mic-content::-webkit-scrollbar {
+    width: 0 !important;
+    height: 0 !important;
+    display: none !important;
+  }
+}

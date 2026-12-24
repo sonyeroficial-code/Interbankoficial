@@ -1,4 +1,4 @@
-const CACHE_NAME = 'interbank-pwa-offline-total-77';
+const CACHE_NAME = 'interbank-pwa-offline-total-78';
 const INDEX_URL = './index.html';
 const INSTALL_URL = './instalar.html';
 
@@ -12,6 +12,7 @@ const CRITICAL_SHELL = [
   "./styles/install.css",
   "./styles/ibk-iphone-operaciones-subir-v1.css",
   "./styles/ibk-iphone-plin-pago-blanco-v1.css",
+  "./styles/ibk-iphone-micuenta-scroll-v1.css",
   "./scripts/install.js",
   "./scripts/core/local-storage-accounts.js",
   "./scripts/auth/ibk-search-session-guard-v1.js",

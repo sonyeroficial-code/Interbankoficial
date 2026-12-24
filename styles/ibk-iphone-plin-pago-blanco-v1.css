@@ -26,6 +26,11 @@ html.ibk-ios-plin-pago-bg app-plin .bienvenida-box.plin-pago-activo .plin-pago-p
   scroll-behavior: auto !important;
 }
 
+html.ibk-ios-plin-pago-bg app-plin .plin-pago-paso .plin-pago-mensaje {
+  /* Separar el campo del bloque Favorito en iPhone. */
+  bottom: calc(27 * var(--plin-unit, 1vh)) !important;
+}
+
 html.ibk-ios-plin-pago-bg app-plin .plin-pago-paso > .plin-pago-favorito {
   /* Separa Favorito del saldo sin crear un hueco vacío debajo. */
   bottom: calc(20.5 * var(--plin-unit, 1vh)) !important;
