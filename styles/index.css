@@ -4041,3 +4041,18 @@ app-qrcontacto .ibk-qr-v10-status[data-state="pending"]{background:#fff0f0;color
   display:none!important;
 }
 
+
+/* ===== iPhone-only: ajustar posición de navegación inferior 20261224-IOSNAV64 =====
+   La regla home-navbar-lower-v1 levantaba 7.3vw los iconos;
+   en Safari iPhone se reduce ese desplazamiento y el margen de la barra.
+   Android y las demás pantallas no se modifican. */
+@media (orientation: portrait) {
+  html.ibk-ios-home-v4 app-home .bienvenida-box.homeV142Ready app-footer .footer {
+    bottom: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  html.ibk-ios-home-v4 app-home .bienvenida-box.homeV142Ready app-footer .footer > div:nth-child(3) > div {
+    transform: translateY(-1vw) !important;
+    margin-bottom: 0 !important;
+  }
+}
