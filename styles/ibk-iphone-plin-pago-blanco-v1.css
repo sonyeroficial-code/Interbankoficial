@@ -8,3 +8,30 @@ html.ibk-ios-plin-pago-bg app-plin .bienvenida-box.plin-pago-activo,
 html.ibk-ios-plin-pago-bg app-plin .bienvenida-box.plin-pago-activo .plin-pago-paso {
   background-color: #fff !important;
 }
+
+/* El formulario usa elementos posicionados; en iPhone agregamos un área real
+   de desplazamiento para que el saldo y el chanchito no queden debajo del
+   botón fijo. Android conserva el comportamiento original. */
+html.ibk-ios-plin-pago-bg app-plin .bienvenida-box.plin-pago-activo {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+}
+
+html.ibk-ios-plin-pago-bg app-plin .bienvenida-box.plin-pago-activo .plin-pago-paso {
+  overflow: visible !important;
+}
+
+html.ibk-ios-plin-pago-bg .ibk-ios-plin-pago-scroll-spacer {
+  position: absolute !important;
+  top: 100% !important;
+  left: 0 !important;
+  width: 1px !important;
+  height: calc(14 * var(--plin-unit, 1vh)) !important;
+  pointer-events: none !important;
+}
+
+html.ibk-ios-plin-pago-bg app-plin .plin-pago-paso > .plin-boton-original {
+  bottom: max(0px, env(safe-area-inset-bottom, 0px)) !important;
+}
