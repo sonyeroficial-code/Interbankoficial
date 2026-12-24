@@ -1,0 +1,9 @@
+/* iPhone: la vista Operaciones estaba sumando 48px extra al encabezado.
+   Android y el Home no se modifican. */
+@media (orientation: portrait) {
+  html.ibk-ios-ops-v5 app-operaciones .op-header {
+    height: 9vh !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+}
