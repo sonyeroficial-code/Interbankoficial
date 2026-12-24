@@ -4056,3 +4056,23 @@ app-qrcontacto .ibk-qr-v10-status[data-state="pending"]{background:#fff0f0;color
     margin-bottom: 0 !important;
   }
 }
+
+/* ===== iPhone operaciones: barra inferior alineada al borde, build IOSOPS65 =====
+   Solo al estar presente la pantalla de Operaciones; no afecta Home ni Android. */
+@supports (-webkit-touch-callout: none) {
+  @media (orientation: portrait) {
+    html.ibk-ios-ops-v5 body:has(app-operaciones .op-page) app-footer .footer {
+      position: fixed !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      margin-bottom: 0 !important;
+      box-sizing: border-box !important;
+      padding-bottom: max(0px, env(safe-area-inset-bottom, 0px)) !important;
+    }
+    html.ibk-ios-ops-v5 body:has(app-operaciones .op-page) app-footer .footer > div:nth-child(3) > div {
+      transform: translateY(-1vw) !important;
+      margin-bottom: 0 !important;
+    }
+  }
+}
