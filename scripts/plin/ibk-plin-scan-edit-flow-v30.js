@@ -26,29 +26,6 @@
     }
   }
 
-  function nativeValue(input, value){
-    if(!input) return;
-    try{
-      var proto = Object.getPrototypeOf(input);
-      var desc = proto && Object.getOwnPropertyDescriptor(proto, 'value');
-      if(!desc || !desc.set){
-        desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
-      }
-      if(desc && desc.set) desc.set.call(input, value);
-      else input.value = value;
-    }catch(_){
-      try{ input.value = value; }catch(__){}
-    }
-  }
-
-  function dispatchModel(input){
-    if(!input) return;
-    var value = input.value;
-    nativeValue(input, value);
-    try{ input.dispatchEvent(new Event('input', {bubbles:true})); }catch(_){}
-    try{ input.dispatchEvent(new Event('change', {bubbles:true})); }catch(_){}
-  }
-
   function getContext(){
     var app = document.querySelector('app-plin');
     if(!app || !visible(app)) return null;
@@ -115,7 +92,9 @@
     var name = clean(ctx.name.value);
     if(!name) return '';
 
-    dispatchModel(ctx.name);
+    // El input nativo ya notifica a Angular. Disparar nuevos eventos input
+    // desde el listener de input provoca recursión infinita y congela Plin.
+    // Aquí solo copiamos el valor actual antes de avanzar.
 
     try{ window.__bridgeRecipientName = name; }catch(_){}
     try{ window.__nombreDestinoActualCompleto = name; }catch(_){}
