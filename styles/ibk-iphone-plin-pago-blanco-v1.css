@@ -33,8 +33,9 @@ html.ibk-ios-plin-pago-bg .ibk-ios-plin-pago-scroll-spacer {
 }
 
 html.ibk-ios-plin-pago-bg app-plin .plin-pago-paso > .plin-pago-saldo {
-  /* Deja una separación fija sobre el botón, incluso con safe-area de iOS. */
-  bottom: calc(10.6 * var(--plin-unit, 1vh) + env(safe-area-inset-bottom, 0px)) !important;
+  /* Mantiene el saldo debajo de Favorito sin montarlo encima; el botón ya
+     quedó bajado al borde inferior y deja libre esta fila. */
+  bottom: calc(9.1 * var(--plin-unit, 1vh)) !important;
 }
 
 html.ibk-ios-plin-pago-bg app-plin .plin-pago-paso > .plin-boton-original {
