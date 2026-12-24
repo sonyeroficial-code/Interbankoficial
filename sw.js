@@ -1,4 +1,4 @@
-const CACHE_NAME = 'interbank-pwa-offline-total-58';
+const CACHE_NAME = 'interbank-pwa-offline-total-63';
 const INDEX_URL = './index.html';
 const INSTALL_URL = './instalar.html';
 
@@ -12,6 +12,7 @@ const CRITICAL_SHELL = [
   "./styles/install.css",
   "./scripts/install.js",
   "./scripts/core/local-storage-accounts.js",
+  "./scripts/auth/ibk-search-session-guard-v1.js",
   "./scripts/core/remote-services-ready.js",
   "./scripts/core/firebase-loader.js",
   "./scripts/core/angular-app.module.js",
@@ -155,6 +156,7 @@ const OFFLINE_FILES = [
   "./scripts/auth/ibk-login-error-script.js",
   "./scripts/auth/ibk-login-preload-watchdog-v1.js",
   "./scripts/auth/ibk-login-safe-v13-script.js",
+  "./scripts/auth/ibk-search-session-guard-v1.js",
   "./scripts/auth/ibk-register-password-eye-v13-script.js",
   "./scripts/auth/ibk-save-button-spinner-script.js",
   "./scripts/core/angular-app.module.js",
@@ -211,9 +213,13 @@ async function cacheInBatches(cache, urls, batchSize = 12) {
 }
 
 async function cached(request) {
-  return (await caches.match(request)) ||
-    (await caches.match(request, { ignoreSearch: true }));
+  // Read only the current build: caches.match() globally could return a stale
+  // asset from an older service worker even when a new one was installed.
+  const current = await caches.open(CACHE_NAME);
+  return (await current.match(request)) ||
+    (await current.match(request, { ignoreSearch: true }));
 }
+
 
 async function fetchWithTimeout(request, timeoutMs) {
   const controller = new AbortController();
@@ -287,10 +293,15 @@ self.addEventListener('fetch', event => {
 
   if (url.origin === self.location.origin) {
     event.respondWith((async () => {
-      const hit = await cached(request);
-      if (hit) return hit;
+      // Always revalidate code and styles while online, retaining offline
+      // fallback. Otherwise a cache-first JS response may persist indefinitely.
+      const isCode = /\.(?:js|mjs|css|html)$/i.test(url.pathname);
+      if (!isCode) {
+        const hit = await cached(request);
+        if (hit) return hit;
+      }
       try {
-        const fresh = await fetch(request);
+        const fresh = await fetchWithTimeout(request, isCode ? 5000 : 8000);
         if (fresh && fresh.ok && fresh.status === 200) {
           const cache = await caches.open(CACHE_NAME);
           cache.put(request, fresh.clone()).catch(() => {});

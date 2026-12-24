@@ -46,6 +46,19 @@
     }
   }
 
+  function getQrDestination() {
+    try {
+      const fromUrl = new URLSearchParams(location.search).get('destino');
+      const fromMemory = window.__ibkQrDestination;
+      const fromSession = sessionStorage.getItem('ibk-qr-destination');
+      const fromLocal = localStorage.getItem('ibk-qr-destination');
+      return String(fromUrl || fromMemory || fromSession || fromLocal || 'Yape').trim() || 'Yape';
+    } catch (_) {
+      try { return String(window.__ibkQrDestination || 'Yape').trim() || 'Yape'; }
+      catch (__) { return 'Yape'; }
+    }
+  }
+
   function metodoDePrueba(data) {
     try {
       const contexto = JSON.parse(sessionStorage.getItem(PAYMENT_METHOD_KEY) || 'null');
@@ -78,7 +91,9 @@
       date: date.join(' · ') || 'Fecha no indicada',
       destination: destination.join(' '),
       account: getAccount(),
-      operation: operation.join(' ') || '—'
+      operation: operation.join(' ') || '—',
+      isQr: /pagaste\s+a\s+trav[eé]s\s+de\s+qr/i.test(receipt.textContent || ''),
+      qrDestination: getQrDestination()
     };
     data.metodoTarjeta = metodoDePrueba(data);
     return data;
@@ -219,8 +234,8 @@
       || celularFormateado(data.recipientNumber)
       || String(data.recipientNumber || '').trim();
     const destination = String(data.destination || '').trim();
-    const second = [phone, destination].filter(Boolean).join(' - ');
-    const name = String(data.recipient || 'Destinatario');
+    const second = data.isQr ? 'QR - ' + (data.qrDestination || 'Yape') : [phone, destination].filter(Boolean).join(' - ');
+    const name = String(data.isQr ? 'QR - ' + (data.qrDestination || 'Yape') : (data.recipient || 'Destinatario'));
     const personLines = wrap(name, 500, 31, false);
     const secondaryLines = second ? wrap(second, 500, 29, false) : [];
 
@@ -301,7 +316,7 @@
       // los últimos dígitos de una tarjeta que el usuario no proporcionó.
       addRow(details, 'Tarjeta de cargo', 'Tarjeta\n•••• •••• •••• ••••');
     } else {
-      addRow(details, 'Enviado a', [data.recipientNumber, data.destination].filter(Boolean).join(' - ') || data.recipient);
+      addRow(details, 'Enviado a', data.isQr ? 'QR - ' + (data.qrDestination || 'Yape') : ([data.recipientNumber, data.destination].filter(Boolean).join(' - ') || data.recipient));
       addRow(details, 'Cuenta de Cargo', data.account || 'No indicada');
     }
     addRow(details, 'Código de operación', data.operation, true);

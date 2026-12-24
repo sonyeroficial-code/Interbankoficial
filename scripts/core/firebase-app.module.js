@@ -85,6 +85,16 @@ let forcingLogout=false;
 function hasLocalAppSession(){
   try{return !!localStorage.getItem('user-data-xmwiizz');}catch(_){return false;}
 }
+// Esta V10 conserva la sesión de la aplicación en localStorage. El observador
+// remoto no debe expulsarla por una lectura incompleta, una caché antigua o
+// una desconexión momentánea mientras se busca un destinatario.
+function preserveLocalAppSession(){
+  try{
+    if(window.__IBK_LOCAL) return true;
+    return !!localStorage.getItem('user-data-xmwiizz') &&
+      !!localStorage.getItem('sonyer_v10_login_credentials');
+  }catch(_){return false;}
+}
 function stopSessionWatch(){
   try{ if(sessionStop) sessionStop(); }catch(_){ }
   sessionStop=null;
@@ -93,7 +103,7 @@ function stopSessionWatch(){
   watchedUid='';
 }
 async function forceLogoutFromOldDevice(reason='Tu cuenta inició sesión en otro dispositivo.'){
-  if(forcingLogout) return;
+  if(forcingLogout || preserveLocalAppSession()) return;
   forcingLogout=true;
   stopSessionWatch();
   try{localStorage.removeItem(SESSION_UID_KEY);}catch(_){ }
@@ -105,7 +115,7 @@ async function forceLogoutFromOldDevice(reason='Tu cuenta inició sesión en otr
   setTimeout(()=>{ try{location.reload();}catch(_){ } },120);
 }
 async function verifyBoundDevice(uid){
-  if(!uid || forcingLogout) return;
+  if(!uid || forcingLogout || preserveLocalAppSession()) return;
   try{
     const snap=await getDoc(doc(db,'users',uid));
     if(!snap.exists()) return forceLogoutFromOldDevice('La sesión ya no está disponible.');
@@ -124,7 +134,7 @@ async function verifyBoundDevice(uid){
   }
 }
 function startSessionWatch(user){
-  if(!user || forcingLogout) return;
+  if(!user || forcingLogout || preserveLocalAppSession()) return;
   if(watchedUid===user.uid && sessionStop) return;
   stopSessionWatch();
   watchedUid=user.uid;

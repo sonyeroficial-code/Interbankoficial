@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisar versión</title><style>
+body{font:16px system-ui,sans-serif;max-width:520px;margin:30px auto;padding:0 18px;line-height:1.45;color:#25332e}
+main{border:1px solid #d2e4d8;border-radius:16px;padding:20px}
+button,a.button{display:block;text-align:center;background:#0aaf5c;color:white;border:0;border-radius:12px;padding:14px;text-decoration:none;font:600 16px system-ui;cursor:pointer;width:100%;box-sizing:border-box;margin:16px 0}
+small,output{display:block;color:#48594f;white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body><main><h1>Comprobar actualización</h1>
+<p>Versión del paquete: <strong id="build">20261224-CACHE63</strong></p>
+<p>Desde aquí puedes limpiar solo los archivos temporales de la aplicación. No se borran los datos del almacenamiento local.</p>
+<output id="state" role="status">Comprobando...</output>
+<button id="refresh">Limpiar archivos antiguos y abrir la app</button>
+<a class="button" href="./index.html">Abrir sin limpiar</a>
+<small>Se necesita internet para volver a cargar los archivos. Si no ves la versión 20261224-CACHE63, aún estás abriendo una carpeta o publicación antigua.</small>
+</main><script>
+(async function(){
+const state=document.getElementById('state');
+try{
+ const regs=('serviceWorker' in navigator)?await navigator.serviceWorker.getRegistrations():[];
+ const keys=('caches' in window)?await caches.keys():[];
+ state.textContent='Controlador activo: '+(navigator.serviceWorker?.controller ? 'Sí' : 'No')+'\\nCachés de la app: '+keys.filter(k=>k.startsWith('interbank-pwa-')).join(', ');
+}catch(e){state.textContent='No es posible consultar la caché: '+e.message;}
+document.getElementById('refresh').addEventListener('click', async function(){
+ const btn=this;btn.disabled=true;state.textContent='Actualizando archivos...';
+ try{
+  if('serviceWorker' in navigator){
+   const regs=await navigator.serviceWorker.getRegistrations();
+   await Promise.all(regs.filter(r=>r.scope.startsWith(new URL('./', location.href).href)).map(r=>r.unregister()));
+  }
+  if('caches' in window){const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('interbank-pwa-')).map(k=>caches.delete(k)));}
+  state.textContent='Archivos antiguos eliminados. Cargando...';
+  location.replace('./index.html?actualizado=20261224-CACHE63');
+ }catch(e){state.textContent='Error durante actualización: '+e.message;btn.disabled=false;}
+});
+})();
+</script></body></html>

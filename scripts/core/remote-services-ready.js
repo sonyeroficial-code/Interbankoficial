@@ -91,7 +91,14 @@
   new MutationObserver(ensureSellerId).observe(document.documentElement,{childList:true,subtree:true});
   setTimeout(ensureSellerId,0);
   window.__IBK_REMOTE = {
-    login: function(){ const a=arguments; return ready.then(api=>api.login.apply(api,a)); },
+    login: function(){
+      const a=arguments;
+      return withTimeout(
+        ready.then(api=>api.login.apply(api,a)),
+        15000,
+        'El inicio de sesión tardó demasiado. Verifica tu internet e inténtalo nuevamente'
+      );
+    },
     register: function(){ const a=arguments; return ready.then(api=>api.register.apply(api,a)); },
     changePassword: function(){
       const a=arguments;
