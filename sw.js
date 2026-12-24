@@ -1,4 +1,4 @@
-const CACHE_NAME = 'interbank-pwa-offline-total-78';
+const CACHE_NAME = 'interbank-pwa-offline-total-79';
 const INDEX_URL = './index.html';
 const INSTALL_URL = './instalar.html';
 
