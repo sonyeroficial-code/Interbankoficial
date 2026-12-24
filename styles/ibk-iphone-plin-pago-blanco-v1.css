@@ -1,0 +1,10 @@
+/* iPhone: el fondo verde de Home no debe quedar visible detrás de Plin
+   cuando iOS reduce el viewport al abrir el teclado. */
+html.ibk-ios-plin-pago-bg,
+html.ibk-ios-plin-pago-bg body,
+html.ibk-ios-plin-pago-bg app-root,
+html.ibk-ios-plin-pago-bg app-plin,
+html.ibk-ios-plin-pago-bg app-plin .bienvenida-box.plin-pago-activo,
+html.ibk-ios-plin-pago-bg app-plin .bienvenida-box.plin-pago-activo .plin-pago-paso {
+  background-color: #fff !important;
+}

@@ -22,7 +22,8 @@
     if(!visible(plin)) return '';
 
     var pago = plin.querySelector('.bienvenida-box.plin-pago-activo');
-    if(visible(pago)) return '#FFFFFF';
+    // No depender de la altura visible: iOS la cambia al mostrar el teclado.
+    if(pago) return '#FFFFFF';
 
     var contactos = plin.querySelector('.bienvenida-box.plin-contactos-activo');
     if(visible(contactos)){

@@ -106,7 +106,9 @@
     var plin = document.querySelector('app-plin');
     if(visible(plin)){
       var pago = plin.querySelector('.bienvenida-box.plin-pago-activo');
-      if(visible(pago)) return '#FFFFFF';
+      // Al abrir el teclado iOS puede reducir temporalmente el rect del pago.
+      // La clase activa es la fuente confiable para mantener el fondo blanco.
+      if(pago) return '#FFFFFF';
       var contactos = plin.querySelector('.bienvenida-box.plin-contactos-activo');
       if(visible(contactos)){
         var pantalla = contactos.querySelector('.plin-contactos-pantalla');
