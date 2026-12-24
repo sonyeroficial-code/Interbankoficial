@@ -17,25 +17,23 @@ html.ibk-ios-plin-pago-bg app-plin .bienvenida-box.plin-pago-activo {
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch !important;
   touch-action: pan-y !important;
+  scroll-behavior: auto !important;
+  scroll-snap-type: none !important;
+  overscroll-behavior-y: contain !important;
 }
 
 html.ibk-ios-plin-pago-bg app-plin .bienvenida-box.plin-pago-activo .plin-pago-paso {
-  overflow: visible !important;
+  scroll-behavior: auto !important;
 }
 
-html.ibk-ios-plin-pago-bg .ibk-ios-plin-pago-scroll-spacer {
-  position: absolute !important;
-  top: 100% !important;
-  left: 0 !important;
-  width: 1px !important;
-  height: calc(18 * var(--plin-unit, 1vh)) !important;
-  pointer-events: none !important;
+html.ibk-ios-plin-pago-bg app-plin .plin-pago-paso > .plin-pago-favorito {
+  /* Separa Favorito del saldo sin crear un hueco vacío debajo. */
+  bottom: calc(20.5 * var(--plin-unit, 1vh)) !important;
 }
 
 html.ibk-ios-plin-pago-bg app-plin .plin-pago-paso > .plin-pago-saldo {
-  /* Mantiene el saldo debajo de Favorito sin montarlo encima; el botón ya
-     quedó bajado al borde inferior y deja libre esta fila. */
-  bottom: calc(9.1 * var(--plin-unit, 1vh)) !important;
+  /* Deja una separación visible entre el saldo y el botón. */
+  bottom: calc(11.5 * var(--plin-unit, 1vh)) !important;
 }
 
 html.ibk-ios-plin-pago-bg app-plin .plin-pago-paso > .plin-boton-original {

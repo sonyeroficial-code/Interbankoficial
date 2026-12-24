@@ -29,16 +29,6 @@
     });
   }
 
-  function prepararDesplazamiento(pago){
-    var paso = pago && pago.querySelector('.plin-pago-paso');
-    if(!paso || paso.querySelector('.ibk-ios-plin-pago-scroll-spacer')) return;
-    var espacio = document.createElement('div');
-    espacio.className = 'ibk-ios-plin-pago-scroll-spacer';
-    espacio.dataset.plinAdded = '1';
-    espacio.setAttribute('aria-hidden', 'true');
-    paso.appendChild(espacio);
-  }
-
   function forzarBlanco(elemento){
     if(!elemento) return;
     if(!guardados.has(elemento)){
@@ -66,8 +56,6 @@
     if(activo){
       html.classList.add('ibk-ios-plin-pago-bg');
       html.classList.add('ibk-ios-plin-pago-scroll');
-      var pago = document.querySelector('app-plin .bienvenida-box.plin-pago-activo');
-      prepararDesplazamiento(pago);
       elementosDeFondo().forEach(forzarBlanco);
     }else if(activoAnterior){
       html.classList.remove('ibk-ios-plin-pago-bg');
