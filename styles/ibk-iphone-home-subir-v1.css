@@ -2,12 +2,12 @@
    No modifica Android ni la barra inferior fija. */
 @media (orientation: portrait) {
   html.ibk-ios-home-v4 app-home .bienvenida-box.homeV142Ready > .homeV142 .homeV142Sheet {
-    margin-top: -5vh !important;
+    margin-top: -9vh !important;
   }
 
   /* Respaldo para la vista Home original, antes de la adaptación homeV142. */
   html.ibk-ios-home-v4 app-home .bienvenida-box:not(.homeV142Ready) > .content {
-    transform: translateY(-5vh) !important;
-    margin-bottom: -5vh !important;
+    transform: translateY(-9vh) !important;
+    margin-bottom: -9vh !important;
   }
 }
