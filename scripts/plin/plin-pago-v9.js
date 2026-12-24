@@ -260,6 +260,14 @@
     return String(valor || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es-PE');
   }
 
+  function normalizarNumero(valor) {
+    let digitos = String(valor || '').replace(/\D/g, '');
+    // A veces iOS devuelve el número con el prefijo de Perú después de
+    // volver a abrir la búsqueda. La vista siempre trabaja con 9 dígitos.
+    if (digitos.length > 9 && digitos.startsWith('51')) digitos = digitos.slice(2);
+    return digitos.slice(0, 9);
+  }
+
   function sincronizarNumero(inputNativo, nuevoValor) {
     if (inputNativo.value === nuevoValor) return;
     inputNativo.value = nuevoValor;
@@ -353,6 +361,9 @@
     quitarBotonBuscarNativo(raiz);
     if (raiz.dataset.plinContactosMontado === '1') {
       prepararLista(raiz);
+      // Angular puede conservar la búsqueda anterior al volver a esta ruta.
+      // Recalcular aquí evita que el mismo número quede mostrando la lista.
+      raiz.__plinReevaluarNumero?.();
       return;
     }
     const pantalla = raiz.closest('.bienvenida-box');
@@ -377,13 +388,19 @@
       '<input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off" aria-label="Ingresar celular" placeholder="Ingresa número de celular">' +
       '<button type="button" class="plin-contactos-numero-limpiar" aria-label="Borrar número">×</button>';
     const campoVisible = barra.querySelector('input');
-    const numeroValor = () => campoVisible.value.trim().replace(/\D/g, '');
+    const numeroValor = () => normalizarNumero(campoVisible.value);
     const numeroCoincideConContactos = (numero) => {
-      const visibles = Array.from(raiz.querySelectorAll('.plin-ref-item[data-numero]'))
+      // La lista nativa también contiene destinatarios recientes. Si se usa
+      // para validar, el número recién buscado puede quedar registrado como
+      // "contacto" y al repetirlo nunca aparece la vista de número nuevo.
+      // La lista de referencia es la única fuente de contactos guardados.
+      const referencia = Array.from(raiz.querySelectorAll('.plin-ref-item[data-numero]'))
         .map((fila) => String(fila.dataset.numero || '').replace(/\D/g, ''));
-      const nativos = Array.from(raiz.querySelectorAll('.contacto-lista-item'))
-        .map((fila) => String(fila.querySelectorAll('span')[1]?.textContent || '').replace(/\D/g, ''));
-      return visibles.concat(nativos).some((guardado) => guardado.startsWith(numero));
+      if (!numero || !referencia.length) return false;
+      // Con 9 dígitos se debe comparar el número completo. startsWith() aquí
+      // era la causa de que una búsqueda repetida pudiera quedarse en la lista.
+      if (numero.length === 9) return referencia.some((guardado) => guardado === numero);
+      return referencia.some((guardado) => guardado.startsWith(numero));
     };
     const actualizarNuevoNumero = () => {
       const numero = numeroValor();
@@ -393,6 +410,17 @@
       raiz.classList.toggle('plin-contactos-numero-listo', listo);
       const valor = raiz.querySelector('.plin-contactos-nuevo-valor');
       if (valor) valor.textContent = numero.replace(/(\d{3})(?=\d)/g, '$1 ').trim();
+      return listo;
+    };
+    raiz.__plinReevaluarNumero = () => {
+      const valorAntes = campoVisible.value;
+      const listo = actualizarNuevoNumero();
+      // Si el componente original acaba de reconstruir sus filas, vuelve a
+      // aplicar la decisión en el siguiente ciclo sin cambiar lo que escribió
+      // el usuario.
+      requestAnimationFrame(() => {
+        if (campoVisible.value === valorAntes) actualizarNuevoNumero();
+      });
       return listo;
     };
     const limpiarNumero = () => {
@@ -423,6 +451,12 @@
       campoVisible.dispatchEvent(new Event('input', {bubbles:true}));
     });
     campoVisible.value = campoNativo.value || '';
+    campoVisible.addEventListener('focus', () => {
+      // Al repetir exactamente el número, el navegador puede enfocar el
+      // campo sin emitir input. El foco también debe revalidar la pantalla.
+      raiz.__plinReevaluarNumero?.();
+      actualizarLista(raiz);
+    });
     campoVisible.addEventListener('input', () => {
       let digitos = String(campoVisible.value || '').replace(/\D/g, '');
       if (digitos.length > 9 && digitos.startsWith('51')) digitos = digitos.slice(2);
@@ -432,7 +466,7 @@
       // Cambiar inmediatamente a la vista de número nuevo cuando los dígitos
       // ya no coincidan con el inicio de ningún contacto.
       sincronizarNumero(campoNativo, '');
-      actualizarNuevoNumero();
+      raiz.__plinReevaluarNumero?.();
       actualizarLista(raiz);
     });
     const filaContinuarNativa = () => {
