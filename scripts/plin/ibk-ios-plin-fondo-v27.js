@@ -18,6 +18,8 @@
   }
 
   function colorPlin(){
+    if(root.classList.contains('ibk-ios-plin-top-white')) return '#FFFFFF';
+
     var plin = document.querySelector('app-plin');
     if(!visible(plin)) return '';
 

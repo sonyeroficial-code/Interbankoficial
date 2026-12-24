@@ -9,6 +9,27 @@ html.ibk-ios-plin-pago-bg app-plin .bienvenida-box.plin-pago-activo .plin-pago-p
   background-color: #fff !important;
 }
 
+/* Las dos vistas Plin comparten una barra superior blanca en iPhone. */
+html.ibk-ios-plin-top-white,
+html.ibk-ios-plin-top-white body,
+html.ibk-ios-plin-top-white app-root,
+html.ibk-ios-plin-top-white app-plin {
+  background-color: #fff !important;
+}
+
+html.ibk-ios-plin-top-white app-plin .plin-contactos-pantalla::before {
+  background: #fff !important;
+}
+
+html.ibk-ios-plin-top-white app-plin .plin-contactos-pantalla .plin-contactos-cabecera strong,
+html.ibk-ios-plin-top-white app-plin .plin-contactos-pantalla .plin-contactos-cabecera button {
+  color: #00652c !important;
+}
+
+html.ibk-ios-plin-top-white app-plin .plin-contactos-pantalla .plin-contactos-cabecera button.plin-ref-volver {
+  background: #f0f2f3 !important;
+}
+
 /* El formulario usa elementos posicionados; en iPhone agregamos un área real
    de desplazamiento para que el saldo y el chanchito no queden debajo del
    botón fijo. Android conserva el comportamiento original. */

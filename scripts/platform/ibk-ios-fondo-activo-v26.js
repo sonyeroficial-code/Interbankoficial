@@ -103,6 +103,8 @@
   function detectarColor(){
     if(splashVisible()) return '#05BF4F';
 
+    if(root.classList.contains('ibk-ios-plin-top-white')) return '#FFFFFF';
+
     var plin = document.querySelector('app-plin');
     if(visible(plin)){
       var pago = plin.querySelector('.bienvenida-box.plin-pago-activo');

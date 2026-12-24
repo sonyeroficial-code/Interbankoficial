@@ -86,6 +86,15 @@
     });
   }
 
+  function elementosDeFondoSuperior(){
+    return [html, document.body,
+      document.querySelector('app-root'),
+      document.querySelector('app-plin')
+    ].filter(function(elemento, indice, lista){
+      return elemento && lista.indexOf(elemento) === indice;
+    });
+  }
+
   function forzarBlanco(elemento){
     if(!elemento) return;
     if(!guardados.has(elemento)){
@@ -114,19 +123,24 @@
     if(activo){
       activarBarraBlanca();
       html.classList.add('ibk-ios-plin-top-white');
+      // Evita que el fondo verde heredado de Home vuelva a cubrir la barra
+      // superior mientras cualquiera de las dos vistas de Plin está activa.
+      elementosDeFondoSuperior().forEach(forzarBlanco);
     }else if(barraAnterior){
       html.classList.remove('ibk-ios-plin-top-white');
-      restaurarBarra();
     }
 
     if(pago){
       html.classList.add('ibk-ios-plin-pago-bg');
       html.classList.add('ibk-ios-plin-pago-scroll');
       elementosDeFondo().forEach(forzarBlanco);
-    }else if(pagoAnterior){
+    }
+
+    if(!activo && (pagoAnterior || barraAnterior)){
       html.classList.remove('ibk-ios-plin-pago-bg');
       html.classList.remove('ibk-ios-plin-pago-scroll');
       restaurar();
+      restaurarBarra();
     }
     pagoAnterior = pago;
     barraAnterior = activo;
