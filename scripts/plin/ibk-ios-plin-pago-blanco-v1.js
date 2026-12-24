@@ -65,11 +65,13 @@
     var activo = pagoActivo();
     if(activo){
       html.classList.add('ibk-ios-plin-pago-bg');
+      html.classList.add('ibk-ios-plin-pago-scroll');
       var pago = document.querySelector('app-plin .bienvenida-box.plin-pago-activo');
       prepararDesplazamiento(pago);
       elementosDeFondo().forEach(forzarBlanco);
     }else if(activoAnterior){
       html.classList.remove('ibk-ios-plin-pago-bg');
+      html.classList.remove('ibk-ios-plin-pago-scroll');
       restaurar();
     }
     activoAnterior = activo;

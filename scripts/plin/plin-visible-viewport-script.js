@@ -23,6 +23,8 @@
     const viewport=window.visualViewport;
     const height=Math.round(viewport ? viewport.height : window.innerHeight);
     const top=Math.round(viewport ? viewport.offsetTop : 0);
+    const permitirScrollPagoIOS=isiOS &&
+      document.documentElement.classList.contains('ibk-ios-plin-pago-scroll');
     document.querySelectorAll('.bienvenida-box.plin-pago-activo, .bienvenida-box.plin-contactos-activo').forEach(root=>{
       const set=(key,value)=>{if(root.style.getPropertyValue(key)!==value)root.style.setProperty(key,value);};
       if(root.classList.contains('plin-contactos-activo')){
@@ -78,7 +80,10 @@
           const maximo = Math.max(0, root.scrollHeight-root.clientHeight);
           if(Math.abs(root.scrollTop-maximo)>1) root.scrollTop=maximo;
         }
-      }else if(root.scrollTop>0){
+      }else if(root.scrollTop>0 && !permitirScrollPagoIOS){
+        // En iPhone Plin tiene un espacio inferior real para deslizar hasta
+        // el saldo. No devolverlo a cero en cada evento de viewport: eso
+        // producía el rebote/calambre al intentar desplazarlo.
         root.scrollTop=0;
       }
     });

@@ -28,8 +28,13 @@ html.ibk-ios-plin-pago-bg .ibk-ios-plin-pago-scroll-spacer {
   top: 100% !important;
   left: 0 !important;
   width: 1px !important;
-  height: calc(14 * var(--plin-unit, 1vh)) !important;
+  height: calc(18 * var(--plin-unit, 1vh)) !important;
   pointer-events: none !important;
+}
+
+html.ibk-ios-plin-pago-bg app-plin .plin-pago-paso > .plin-pago-saldo {
+  /* Deja una separación fija sobre el botón, incluso con safe-area de iOS. */
+  bottom: calc(10.6 * var(--plin-unit, 1vh) + env(safe-area-inset-bottom, 0px)) !important;
 }
 
 html.ibk-ios-plin-pago-bg app-plin .plin-pago-paso > .plin-boton-original {
