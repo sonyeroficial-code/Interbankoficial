@@ -9,7 +9,18 @@
   }
   function save(v){ localStorage.setItem(ACCOUNT_KEY,JSON.stringify(v)); }
   function normUser(v){ return String(v||'').trim(); }
-  function normId(v){ return String(v==null?'':v).trim(); }
+  function normId(v){
+    const value=String(v==null?'':v).trim();
+    if(!/^\d{5,20}$/.test(value))return value;
+    try{
+      const aliases=JSON.parse(localStorage.getItem('__ibk_seller_telegram_aliases_v1')||'{}');
+      return String(aliases[value]||value).trim();
+    }catch(_){return value;}
+  }
+  function unverifiedNumericId(v){
+    const value=String(v==null?'':v).trim();
+    return /^\d{5,20}$/.test(value)&&normId(value)===value;
+  }
   function find(id,user){ const a=load(); return a.find(x=>normId(x.seller_id)===normId(id)&&normUser(x.username)===normUser(user)); }
 
   // Preserve locally-created accounts when the original app clears its session.
@@ -23,6 +34,7 @@
 
   window.__IBK_LOCAL={
     register(id,username,password,ip){
+      if(unverifiedNumericId(id))return {response:'Conéctate a internet para verificar el ID de Telegram del vendedor'};
       id=normId(id); username=normUser(username); password=String(password||'');
       if(!id||!username||!password) return {response:'Completa todos los datos'};
       const all=load();

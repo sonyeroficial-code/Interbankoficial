@@ -45,6 +45,97 @@ const APP_NAME = 'Interbank';
 const APP_SOURCE = 'interbank';
 
 function cleanSeller(v){ return String(v ?? '').trim().toUpperCase(); }
+// El campo del vendedor acepta el usuario registrado (p. ej. SONYER) o el
+// ID numerico de Telegram vinculado por el administrador del bot.
+// Siempre convertimos el ID al usuario CANONICO antes de crear/autenticar
+// cuentas para no producir clientes duplicados en Firestore.
+const TELEGRAM_SELLER_ID_RE=/^\d{5,20}$/;
+const SELLER_ALIAS_CACHE_KEY='__ibk_seller_telegram_aliases_v1';
+function knownTelegramSeller(telegramId){
+  try{
+    const mappings=JSON.parse(localStorage.getItem(SELLER_ALIAS_CACHE_KEY)||'{}');
+    const value=cleanSeller(mappings[telegramId]);
+    return /^[A-Z0-9._-]{1,64}$/.test(value)?value:'';
+  }catch(_){return '';}
+}
+function rememberTelegramSeller(telegramId,canonical){
+  try{
+    const mappings=JSON.parse(localStorage.getItem(SELLER_ALIAS_CACHE_KEY)||'{}');
+    const safe=mappings&&typeof mappings==='object'&&!Array.isArray(mappings)?mappings:{};
+    safe[telegramId]=cleanSeller(canonical);
+    localStorage.setItem(SELLER_ALIAS_CACHE_KEY,JSON.stringify(safe));
+  }catch(_){ }
+}
+async function resolveSellerReference(value){
+  const input=cleanSeller(value);
+  if(!TELEGRAM_SELLER_ID_RE.test(input))return input;
+  // Una verificacion de Firestore que queda pendiente sin internet no debe
+  // bloquear indefinidamente el registro, login o cambio de contraseña.
+  // Solo se acepta un ID si la vinculacion fue confirmada en Firebase.
+  if(typeof navigator!=='undefined' && navigator.onLine===false){
+    return knownTelegramSeller(input);
+  }
+  // El propio bot verifica la vinculacion de Telegram en el servidor.
+  // No exige que una cuenta todavia no autenticada pueda consultar
+  // todas las fichas de vendedores en Firestore.
+  try{
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),4500);
+    try{
+      const url='https://sonyer-ventas-bot.sonyer-oficial.workers.dev/seller-resolve?id='+encodeURIComponent(input);
+      const response=await fetch(url,{signal:controller.signal,cache:'no-store'});
+      if(response.ok){
+        const data=await response.json();
+        const alias=cleanSeller(data && data.sellerId);
+        if(/^[A-Z0-9._-]{1,64}$/.test(alias)){
+          rememberTelegramSeller(input,alias);
+          return alias;
+        }
+      }
+    }finally{clearTimeout(timer);}
+  }catch(_){ /* En caso de error de red, consultar Firebase como respaldo. */ }
+  const byAccount=async()=>{
+    const result=await getDocs(query(collection(db,'sellers'),where('telegramId','==',input)));
+    const matches=result.docs.filter(item=>{
+      const data=item.data()||{};
+      return String(data.telegramId||'')===input && data.telegramVerified===true && data.active===true;
+    });
+    if(matches.length!==1)throw new Error('Vendedor sin vinculacion unica');
+    return cleanSeller(matches[0].id);
+  };
+  const byRegistration=async()=>{
+    const regSnap=await getDoc(doc(db,'telegram_sellers',input));
+    const reg=regSnap.exists()?regSnap.data()||{}:null;
+    if(!reg || reg.approved!==true || String(reg.telegramId||'')!==input){
+      throw new Error('ID de Telegram no aprobado');
+    }
+    const canonical=cleanSeller(reg.sellerId||reg.username);
+    if(!canonical || !/^[A-Z0-9._-]{1,64}$/.test(canonical)){
+      throw new Error('Usuario vinculado no valido');
+    }
+    const snap=await getDoc(doc(db,'sellers',canonical));
+    const data=snap.exists()?snap.data()||{}:null;
+    if(!data || data.active!==true || data.telegramVerified!==true ||
+       String(data.telegramId||'')!==input){
+      throw new Error('Vinculacion no confirmada');
+    }
+    return canonical;
+  };
+  let timer;
+  try{
+    // Consultas alternativas en paralelo: si Firestore prohíbe listar sellers,
+    // el documento telegram_sellers/{id} puede seguir siendo accesible.
+    // Limite total para no dejar la pantalla con spinner permanente.
+    const alias=await Promise.race([
+      Promise.any([byAccount(),byRegistration()]).catch(() => ''),
+      new Promise(resolve=>{timer=setTimeout(()=>resolve(''),5000);})
+    ]);
+    if(alias){ rememberTelegramSeller(input,alias); return alias; }
+  }catch(_){ }
+  finally{if(timer)clearTimeout(timer);}
+  // No inventar vendedores ni vincular IDs no confirmados.
+  return '';
+}
 function cleanLoginUser(v){ return String(v ?? '').trim(); }
 function rawUser(v){ return cleanLoginUser(v).replace(/^IBK2-\s*/i,'').replace(/^Interbank-\s*/i,'').trim(); }
 function appUsername(v){ return APP_NAME + '-' + rawUser(v); }
@@ -290,10 +381,10 @@ function restFieldValue(field){
   if(Object.prototype.hasOwnProperty.call(field,'nullValue')) return null;
   return undefined;
 }
-async function getUserDocumentRest(uid,idToken){
+async function getUserDocumentRest(uid,idToken,milliseconds=6500){
   const url='https://firestore.googleapis.com/v1/projects/'+firebaseConfig.projectId+
     '/databases/(default)/documents/users/'+encodeURIComponent(uid);
-  const document=await firebaseRestJson(url,{headers:{'Authorization':'Bearer '+String(idToken||'')}});
+  const document=await firebaseRestJson(url,{headers:{'Authorization':'Bearer '+String(idToken||'')}},milliseconds);
   const fields=document.fields||{};
   const data={};
   Object.keys(fields).forEach(key=>{ data[key]=restFieldValue(fields[key]); });
@@ -309,24 +400,162 @@ function readPasswordRebind(seller,username,currentDevice){
   }catch(_){ return false; }
 }
 
+// V10 registro robusto: Auth y Firestore son operaciones distintas.
+// Si Firestore SDK no obtiene respuesta, se comprueba la misma lectura/escritura
+// con la API REST de Firebase y el token del usuario (mismas reglas de seguridad).
+async function registerIdToken(user){
+  return operationTimeout(user.getIdToken(),5000,'No se pudo obtener la autorización de Firebase');
+}
+async function registerSellerActive(user,seller){
+  const ref=doc(db,'sellers',seller);
+  try{
+    const result=await operationTimeout(getDoc(ref),4000,'No respondió la consulta del vendedor');
+    if(result.exists())return result.data()?.active===true;
+    // Una lectura vacía desde caché no confirma que no exista en el servidor.
+    if(!result.metadata?.fromCache)return false;
+  }catch(_){ }
+  const token=await registerIdToken(user);
+  const url='https://firestore.googleapis.com/v1/projects/'+firebaseConfig.projectId+
+    '/databases/(default)/documents/sellers/'+encodeURIComponent(seller);
+  try{
+    const result=await firebaseRestJson(url,{headers:{Authorization:'Bearer '+token}},6000);
+    return restFieldValue(result.fields?.active)===true;
+  }catch(error){
+    if(error?.status===404)return false;
+    error.registrationStage='verificar el vendedor';
+    throw error;
+  }
+}
+async function registerUserAlreadyExists(user){
+  const ref=doc(db,'users',user.uid);
+  try{
+    const snap=await operationTimeout(getDoc(ref),3500,'No respondió la consulta del usuario');
+    if(snap.exists())return true;
+    if(!snap.metadata?.fromCache)return false;
+  }catch(_){ }
+  const token=await registerIdToken(user);
+  const url='https://firestore.googleapis.com/v1/projects/'+firebaseConfig.projectId+
+    '/databases/(default)/documents/users/'+encodeURIComponent(user.uid);
+  try{
+    await firebaseRestJson(url,{headers:{Authorization:'Bearer '+token}},5500);
+    return true;
+  }catch(error){
+    if(error?.status===404)return false;
+    error.registrationStage='verificar si la cuenta ya existe';
+    throw error;
+  }
+}
+function registerRestField(value){
+  if(value===null)return {nullValue:null};
+  if(typeof value==='boolean')return {booleanValue:value};
+  if(typeof value==='number')return {integerValue:String(value)};
+  return {stringValue:String(value??'')};
+}
+async function registerSaveUser(user,data){
+  const ref=doc(db,'users',user.uid);
+  try{
+    await operationTimeout(setDoc(ref,data),6500,'No se confirmó el guardado de la cuenta');
+    return;
+  }catch(_){ }
+  // No volver a crear Auth: solo recuperar la escritura de Firestore.
+  const token=await registerIdToken(user);
+  const now=new Date().toISOString();
+  const fields={};
+  Object.entries(data).forEach(([key,value])=>{
+    fields[key]=(key==='createdAt'||key==='updatedAt'||key==='passwordUpdatedAt')
+      ?{timestampValue:now}:registerRestField(value);
+  });
+  const url='https://firestore.googleapis.com/v1/projects/'+firebaseConfig.projectId+
+    '/databases/(default)/documents/users/'+encodeURIComponent(user.uid);
+  try{
+    // No sobrescribir una ficha que haya sido creada mientras el SDK esperaba.
+    await firebaseRestJson(url+'?currentDocument.exists=false',{
+      method:'PATCH',
+      headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+      body:JSON.stringify({fields})
+    },7000);
+  }catch(error){
+    if(error?.status===409||error?.status===412){
+      // El SDK pudo haber guardado la ficha aunque su Promise no resolviera.
+      // En ese caso no crear ni modificar un segundo documento.
+      try{
+        const stored=await firebaseRestJson(url,{
+          headers:{Authorization:'Bearer '+token}
+        },5000);
+        if(restFieldValue(stored.fields?.sellerId)===data.sellerId &&
+           restFieldValue(stored.fields?.appSource)===data.appSource){return;}
+      }catch(_){ }
+    }
+    error.registrationStage='guardar la solicitud en Firebase';
+    throw error;
+  }
+}
+function registerFailureMessage(error,stage,authCreated){
+  const code=String(error?.code||'');
+  const where=String(error?.registrationStage||stage||'registrar la cuenta');
+  if(code==='operation-timeout'||error?.name==='AbortError'){
+    return 'No hubo respuesta al '+where+'. '+
+      (authCreated?'La cuenta pudo crearse parcialmente. Intenta iniciar sesión antes de repetir el registro.':'Comprueba la conexión con Firebase e inténtalo nuevamente.');
+  }
+  if(code.includes('permission-denied')||error?.status===403||error?.status===401){
+    return 'Firebase rechazó el permiso al '+where+'. Revisa las reglas de Firestore para vendedores y clientes.';
+  }
+  if(error?.status===404)return 'No se encontró el documento solicitado en Firebase.';
+  if(code.includes('network-request-failed'))return 'No se pudo conectar con Firebase. Comprueba internet y vuelve a intentar.';
+  const generic=authError(error,'No se pudo '+where+'. Revisa la conexión con Firebase.');
+  return authCreated && generic.startsWith('No se pudo')
+    ? generic+' Si tu cuenta se creó parcialmente, usa los mismos datos para completar el registro.'
+    :generic;
+}
+
 const api = {
   async register(seller, username, password, ip, recoveryEmail=''){
     seller=cleanSeller(seller); username=cleanLoginUser(username); password=String(password||'');
     const raw=rawUser(username);
     recoveryEmail=String(recoveryEmail||'').trim();
-    if(!seller||!raw||!password) return {response:'Completa todos los datos'};
-    if(password.length<6) return {response:'La contraseña debe tener al menos 6 caracteres'};
-    let cred=null;
+    if(!seller||!raw||!password)return {response:'Completa todos los datos'};
+    if(password.length<6)return {response:'La contraseña debe tener al menos 6 caracteres'};
+    // Un usuario escrito no necesita buscar IDs de Telegram.
+    seller=await resolveSellerReference(seller);
+    if(!seller)return {response:'Usuario o ID de Telegram del vendedor no válido o sin vincular'};
+    let cred=null, existingAuth=false, stage='crear la cuenta de Firebase';
     try{
-      cred=await createUserWithEmailAndPassword(auth, internalEmail(seller,username), password);
-      const sellerRef=doc(db,'sellers',seller);
-      const sellerSnap=await getDoc(sellerRef);
-      if(!sellerSnap.exists() || sellerSnap.data()?.active !== true){
-        try{await deleteUser(cred.user);}catch(_){ }
-        return {response:'ID Vendedor no válido o inactivo'};
+      try{
+        cred=await operationTimeout(
+          createUserWithEmailAndPassword(auth,internalEmail(seller,username),password),
+          12000,'Firebase Authentication no respondió');
+      }catch(error){
+        if(String(error?.code||'').includes('email-already-in-use')){
+          // Un intento anterior puede haber creado Auth, pero no su ficha en users.
+          // Se retoma solamente demostrando posesión de la contraseña correcta.
+          existingAuth=true;
+          stage='recuperar un registro anterior';
+          try{
+            cred=await operationTimeout(
+              signInWithEmailAndPassword(auth,internalEmail(seller,username),password),
+              9000,'No se pudo recuperar el registro anterior');
+          }catch(signError){
+            if(String(signError?.code||'').includes('invalid-credential')||
+               String(signError?.code||'').includes('wrong-password'))
+              return {response:'El usuario ya existe. Comprueba su contraseña o inicia sesión.'};
+            throw signError;
+          }
+          stage='comprobar el registro anterior';
+          if(await registerUserAlreadyExists(cred.user)){
+            return {response:'El usuario ya existe. Inicia sesión.'};
+          }
+        }else throw error;
+      }
+      stage='verificar el vendedor';
+      const active=await registerSellerActive(cred.user,seller);
+      if(!active){
+        // Una cuenta Auth recién creada no debe quedar huérfana si el vendedor
+        // está confirmado como inválido. No borrar la cuenta Auth preexistente.
+        if(!existingAuth){try{await operationTimeout(deleteUser(cred.user),4000);}catch(_){ }}
+        return {response:'Usuario o ID de Telegram del vendedor no válido o inactivo'};
       }
       const uid=cred.user.uid;
-      await setDoc(doc(db,'users',uid),{
+      const pendingData={
         sellerId:seller,
         username:appUsername(username),
         loginUsername:username,
@@ -334,8 +563,6 @@ const api = {
         appName:APP_NAME,
         appSource:APP_SOURCE,
         recoveryEmail:recoveryEmail,
-        // Compatibilidad con el panel administrador: conserva la clave elegida
-        // en el documento de Firestore además de Firebase Authentication.
         password:password,
         clave:password,
         passwordUpdatedAt:serverTimestamp(),
@@ -353,16 +580,17 @@ const api = {
         createdAt:serverTimestamp(),
         updatedAt:serverTimestamp(),
         lastLoginAt:null
-      });
+      };
+      stage='guardar la solicitud en Firebase';
+      await registerSaveUser(cred.user,pendingData);
       return {response:'User registrado correctamente'};
-    }catch(err){
-      if(cred?.user){ try{await deleteUser(cred.user);}catch(_){ } }
-      return {response:authError(err,'Error al registrar')};
+    }catch(error){
+      return {response:registerFailureMessage(error,stage,!!cred)};
     }
   },
 
   async waitApproval(seller, username){
-    seller=cleanSeller(seller); username=cleanLoginUser(username);
+    seller=await resolveSellerReference(seller); username=cleanLoginUser(username);
     const user=auth.currentUser;
     if(!user) return {approved:false,message:'Cuenta pendiente de aprobación'};
     const ref=doc(db,'users',user.uid);
@@ -388,16 +616,35 @@ const api = {
   async login(seller, username, password){
     seller=cleanSeller(seller); username=cleanLoginUser(username); password=String(password||'');
     if(!seller||!rawUser(username)||!password) return {mensaje:'Completa todos los datos'};
+    seller=await resolveSellerReference(seller);
+    if(!seller)return {mensaje:'Usuario o ID de Telegram del vendedor no válido o sin vincular'};
     try{
-      await authPersistenceReady;
-      const cred=await signInWithEmailAndPassword(auth, internalEmail(seller,username), password);
+      await operationTimeout(authPersistenceReady,3000,'No inicio la sesion local de Firebase');
+      const cred=await operationTimeout(
+        signInWithEmailAndPassword(auth,internalEmail(seller,username),password),
+        10000,'Firebase Authentication no respondio al iniciar sesion');
       const ref=doc(db,'users',cred.user.uid);
-      const snap=await getDoc(ref);
-      if(!snap.exists()){
-        await signOut(auth);
-        return {mensaje:'Usuario o contraseña incorrectos'};
+      let data;
+      try{
+        const snap=await operationTimeout(getDoc(ref),5500,'Firestore no respondio al consultar la cuenta');
+        if(!snap.exists() && snap.metadata?.fromCache){
+          const stale=new Error('Firestore devolvio datos sin confirmar');
+          stale.code='unavailable';
+          throw stale;
+        }
+        if(!snap.exists()){
+          signOut(auth).catch(()=>{});
+          return {mensaje:'No se encontro la ficha de esta cuenta en Firebase'};
+        }
+        data=snap.data()||{};
+      }catch(readError){
+        // Solo hacer respaldo REST cuando la lectura del SDK quede esperando
+        // o la caché no confirme una cuenta. Usa el token autenticado y
+        // las mismas reglas de seguridad del servidor.
+        if(!['operation-timeout','unavailable'].includes(String(readError?.code||'')))throw readError;
+        const token=await operationTimeout(cred.user.getIdToken(),3500,'No se obtuvo el token de Firebase');
+        data=await getUserDocumentRest(cred.user.uid,token,6500);
       }
-      const data=snap.data()||{};
       if(String(data.sellerId||'').toUpperCase()!==seller || String(data.appSource||'').toLowerCase()!==APP_SOURCE){
         await signOut(auth);
         return {mensaje:'Usuario o contraseña incorrectos'};
@@ -428,17 +675,26 @@ const api = {
         deviceId:currentDevice
       };
       let profileUpdated=false;
-      try{
-        await operationTimeout(updateDoc(ref,loginPatch),7000,'La cuenta sigue sincronizando');
+      if(!passwordRebind || registeredDevice===currentDevice){
+        // El inicio de sesion no debe esperar una escritura secundaria de
+        // 'ultima actividad'. La autorizacion ya fue comprobada arriba.
+        // No se cambian permisos ni se ignora el bloqueo por dispositivo.
+        updateDoc(ref,loginPatch).catch(()=>{});
         profileUpdated=true;
-      }catch(_){
+      }else{
+        // Cambiar de dispositivo SI requiere confirmar la escritura.
         try{
-          await patchUserFieldsRest(cred.user,{
-            approvalStatus:'approved',status:'active',updatedAt:new Date(),
-            lastLoginAt:new Date(),deviceId:currentDevice
-          });
+          await operationTimeout(updateDoc(ref,loginPatch),6500,'No se confirmo el nuevo dispositivo');
           profileUpdated=true;
-        }catch(__){ }
+        }catch(_){
+          try{
+            await operationTimeout(patchUserFieldsRest(cred.user,{
+              approvalStatus:'approved',status:'active',updatedAt:new Date(),
+              lastLoginAt:new Date(),deviceId:currentDevice
+            }),7500,'No se confirmo la vinculacion del dispositivo');
+            profileUpdated=true;
+          }catch(__){ }
+        }
       }
       if(passwordRebind && registeredDevice!==currentDevice && !profileUpdated){
         await signOut(auth).catch(()=>{});
@@ -460,13 +716,17 @@ const api = {
         }
       };
     }catch(err){
-      try{await signOut(auth);}catch(_){ }
+      signOut(auth).catch(()=>{});
+      if(String(err?.code||'')==='operation-timeout'){
+        return {mensaje:String(err.message||'Firebase no respondio. Comprueba tu conexion.')};
+      }
       return {mensaje:authError(err,'Usuario o contraseña incorrectos')};
     }
   },
 
   async changePassword(seller, username, password, newPassword){
-    seller=cleanSeller(seller); username=cleanLoginUser(username);
+    seller=await resolveSellerReference(seller); username=cleanLoginUser(username);
+    if(!seller)return {mensaje:'Usuario o ID de Telegram del vendedor no válido o sin vincular'};
     password=String(password||''); newPassword=String(newPassword||'');
     if(newPassword.length<6) return {mensaje:'La nueva contraseña debe tener al menos 6 caracteres'};
     if(password===newPassword) return {mensaje:'La nueva contraseña debe ser diferente a la anterior'};
@@ -560,7 +820,8 @@ const api = {
   },
 
   async getEmail(seller, username, password){
-    seller=cleanSeller(seller); username=cleanLoginUser(username); password=String(password||'');
+    seller=await resolveSellerReference(seller); username=cleanLoginUser(username); password=String(password||'');
+    if(!seller)return {email:''};
     try{
       const cred=await signInWithEmailAndPassword(auth, internalEmail(seller,username), password);
       const snap=await getDoc(doc(db,'users',cred.user.uid));
@@ -571,7 +832,8 @@ const api = {
   },
 
   async updateEmail(seller, username, password, email){
-    seller=cleanSeller(seller); username=cleanLoginUser(username); password=String(password||''); email=String(email||'').trim();
+    seller=await resolveSellerReference(seller); username=cleanLoginUser(username); password=String(password||''); email=String(email||'').trim();
+    if(!seller)return {success:false,mensaje:'Usuario o ID de Telegram del vendedor no válido o sin vincular'};
     try{
       const cred=await signInWithEmailAndPassword(auth, internalEmail(seller,username), password);
       await updateDoc(doc(db,'users',cred.user.uid),{recoveryEmail:email,updatedAt:serverTimestamp()});
@@ -779,4 +1041,5 @@ api.supabaseData = async function(action,data){
 };
 api.firebaseUserId=function(){return ibkSupabaseClientId();};
 
+api.__ibkFirebaseLive=true;
 window.__IBK_REMOTE_RESOLVE(api);

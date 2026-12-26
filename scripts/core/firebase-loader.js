@@ -4,7 +4,7 @@
     if(document.querySelector('script[data-ibk-firebase-module]')) return;
     const script=document.createElement('script');
     script.type='module';
-    script.src='./scripts/core/firebase-app.module.js';
+    script.src='./scripts/core/firebase-app.module.js?build=20261226-LOGIN-FIREBASE-FIX';
     script.dataset.ibkFirebaseModule='1';
     document.head.appendChild(script);
   }

@@ -2,13 +2,22 @@
   'use strict';
   let resolveReady;
   let settled=false;
+  let currentApi=null;
   const ready = new Promise(function(resolve){ resolveReady=resolve; });
   window.__IBK_REMOTE_READY = ready;
   window.__IBK_REMOTE_RESOLVE = function(api){
-    if(settled || !api) return;
-    settled=true;
-    resolveReady(api);
+    if(!api)return;
+    // Si Firebase termina de cargar después del aviso de desconexión,
+    // usar el API auténtico en las siguientes operaciones.
+    if(!currentApi || api.__ibkFirebaseLive===true)currentApi=api;
+    if(!settled){settled=true;resolveReady(api);}
   };
+  function callRemote(method,args){
+    return ready.then(function(initialApi){
+      const current=currentApi||initialApi;
+      return current[method].apply(current,args);
+    });
+  }
 
   function localResult(method,args,fallback){
     try{
@@ -17,10 +26,12 @@
     }catch(_){ }
     return Promise.resolve(fallback);
   }
-  function withTimeout(promise,milliseconds,message){
+  function withTimeout(promise,milliseconds,message,resultKey){
     let timer;
     const timeout=new Promise(function(resolve){
-      timer=setTimeout(function(){ resolve({mensaje:message}); },milliseconds);
+      timer=setTimeout(function(){
+        resolve({[resultKey||'mensaje']:message});
+      },milliseconds);
     });
     return Promise.race([Promise.resolve(promise),timeout]).finally(function(){
       clearTimeout(timer);
@@ -50,7 +61,16 @@
     },
     supabaseData:function(){return Promise.reject(new Error('Sin conexión a internet'));}
   };
-  function useOfflineApi(){ window.__IBK_REMOTE_RESOLVE(offlineApi); }
+  function useOfflineApi(){
+    // En línea, nunca informar que se creó una cuenta solo en el teléfono.
+    // La cuenta debe guardarse realmente en Firebase para que el vendedor
+    // pueda aprobarla desde Telegram.
+    if(navigator.onLine){
+      window.__IBK_REMOTE_RESOLVE(Object.assign({},offlineApi,{
+        register:function(){return Promise.resolve({response:'No se cargó Firebase. Comprueba internet y vuelve a abrir la aplicación.'});}
+      }));
+    }else window.__IBK_REMOTE_RESOLVE(offlineApi);
+  }
   if(!navigator.onLine) setTimeout(useOfflineApi,0);
   window.addEventListener('offline',useOfflineApi,{once:true});
   window.addEventListener('error',function(event){
@@ -63,7 +83,7 @@
       document.querySelectorAll('.field').forEach(function(field){
         const label=field.querySelector('label');
         const input=field.querySelector('input');
-        if(!label || !input || label.textContent.trim()!=='ID Vendedor') return;
+        if(!label || !input || label.textContent.trim()!=='Usuario o ID del vendedor') return;
 
         // El ID del vendedor queda vacío para que el usuario lo escriba.
         input.setAttribute('autocapitalize','characters');
@@ -94,16 +114,24 @@
     login: function(){
       const a=arguments;
       return withTimeout(
-        ready.then(api=>api.login.apply(api,a)),
-        15000,
-        'El inicio de sesión tardó demasiado. Verifica tu internet e inténtalo nuevamente'
+        callRemote('login',a),
+        27000,
+        'Firebase no completó el inicio de sesión. Comprueba la conexión y vuelve a intentarlo'
       );
     },
-    register: function(){ const a=arguments; return ready.then(api=>api.register.apply(api,a)); },
+    register: function(){
+      const a=arguments;
+      return withTimeout(
+        callRemote('register',a),
+        39000,
+        'La conexión con Firebase no respondió. Comprueba internet; si la cuenta se creó, intenta iniciar sesión antes de repetir el registro.',
+        'response'
+      );
+    },
     changePassword: function(){
       const a=arguments;
       return withTimeout(
-        ready.then(api=>api.changePassword.apply(api,a)),
+        callRemote('changePassword',a),
         70000,
         'La conexión tardó demasiado. Verifica tu internet e inténtalo nuevamente'
       );

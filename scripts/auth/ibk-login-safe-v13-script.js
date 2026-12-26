@@ -1,4 +1,10 @@
 (function(){
+  // Read the account holder from the existing local setting, not a fixed name.
+  function currentFirstName(){
+    var titular='';
+    try{ titular=String(localStorage.getItem('titular')||'').trim(); }catch(_){ }
+    return titular ? titular.split(/\s+/)[0] : 'Sonyer';
+  }
   function enhanceLogin(){
     var root=document.querySelector('app-ibk-login .bienvenida-box');
     if(!root) return;
@@ -24,14 +30,14 @@
       if(greeting){
         var fallback=document.createElement('span');
         fallback.className='bienvenida-name ibk-login-name-fallback';
-        fallback.textContent='Sonyer';
+        fallback.textContent=currentFirstName();
         greeting.appendChild(fallback);
       }
     }
 
     if(top){
       var nameNode=top.querySelector('.bienvenida-name');
-      var firstName='Sonyer';
+      var firstName=currentFirstName();
       if(nameNode && nameNode.textContent!==firstName) nameNode.textContent=firstName;
     }
 
@@ -69,4 +75,5 @@
   }
   var mo=new MutationObserver(enhanceLogin);mo.observe(document.documentElement,{childList:true,subtree:true});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',enhanceLogin,{once:true});else enhanceLogin();
+  window.addEventListener('pageshow',enhanceLogin);
 })();
