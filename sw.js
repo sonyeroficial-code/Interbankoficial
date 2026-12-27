@@ -1,4 +1,4 @@
-const CACHE_NAME = 'interbank-pwa-offline-total-98';
+const CACHE_NAME = 'interbank-pwa-offline-total-99-ios-teclado';
 const INDEX_URL = './index.html';
 const INSTALL_URL = './instalar.html';
 
@@ -14,6 +14,7 @@ const CRITICAL_SHELL = [
   "./styles/ibk-iphone-operaciones-subir-v1.css",
   "./styles/ibk-iphone-plin-pago-blanco-v1.css",
   "./styles/ibk-iphone-micuenta-scroll-v1.css",
+  "./styles/ibk-ios-auth-keyboard-stable-v1.css",
   "./scripts/install.js",
   "./scripts/core/local-storage-accounts.js",
   "./scripts/auth/ibk-search-session-guard-v1.js",
@@ -180,6 +181,7 @@ const OFFLINE_FILES = [
   "./scripts/platform/android-status-bar-safe-v3.js",
   "./scripts/platform/ibk-ios-route-entry-scroll-fix-v11.js",
   "./scripts/platform/ibk-ios-fondo-activo-v26.js",
+  "./scripts/platform/ibk-ios-auth-keyboard-stable-v1.js",
   "./scripts/platform/ibk-iphone-editable-fix-script-v6.js",
   "./scripts/platform/ibk-iphone-operaciones-fix-script-v5.js",
   "./scripts/plin/constancia-monto-color.js",

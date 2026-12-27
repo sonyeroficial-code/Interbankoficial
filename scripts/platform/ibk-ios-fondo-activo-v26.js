@@ -102,6 +102,7 @@
 
   function detectarColor(){
     if(splashVisible()) return '#05BF4F';
+    if(document.querySelector('app-login-user .auth-screen, app-registrar-user .auth-screen')) return '#00A651';
 
     var plin = document.querySelector('app-plin');
     if(visible(plin)){
