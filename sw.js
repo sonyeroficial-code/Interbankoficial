@@ -1,4 +1,4 @@
-const CACHE_NAME = 'interbank-pwa-offline-total-104-ios-plin-fav-compact';
+const CACHE_NAME = 'interbank-pwa-offline-total-105-ios-topcolor';
 const INDEX_URL = './index.html';
 const INSTALL_URL = './instalar.html';
 
@@ -17,6 +17,7 @@ const CRITICAL_SHELL = [
   "./styles/ibk-ios-auth-keyboard-stable-v1.css",
   "./styles/ibk-ios-footer-compact-v3.css",
   "./styles/ibk-ios-plin-favoritos-whatsapp-v1.css",
+  "./styles/ibk-ios-own-topcolor-v1.css",
   "./scripts/install.js",
   "./scripts/core/local-storage-accounts.js",
   "./scripts/auth/ibk-search-session-guard-v1.js",
@@ -181,6 +182,7 @@ const OFFLINE_FILES = [
   "./scripts/home/ibk-iphone-home-real-fix-script-v3.js",
   "./scripts/install.js",
   "./scripts/platform/android-status-bar-safe-v3.js",
+  "./scripts/platform/ibk-ios-own-topcolor-v1.js",
   "./scripts/platform/ibk-ios-route-entry-scroll-fix-v11.js",
   "./scripts/platform/ibk-ios-fondo-activo-v26.js",
   "./scripts/platform/ibk-ios-auth-keyboard-stable-v1.js",

@@ -1,0 +1,27 @@
+/* Solo iPhone/iPad: la franja superior usa el mismo color del encabezado visible. */
+@supports (-webkit-touch-callout: none) {
+  html.ibk-ios-own-topcolor-v1,
+  html.ibk-ios-own-topcolor-v1 body,
+  html.ibk-ios-own-topcolor-v1 app-root {
+    background: transparent !important;
+  }
+
+  html.ibk-ios-own-topcolor-v1::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: calc(env(safe-area-inset-top, 0px) + 8px);
+    background: var(--ibk-ios-own-top-bg, #05BF4F);
+    z-index: 2147483600;
+    pointer-events: none;
+  }
+
+  /* Evita el blanco/azul por debajo del notch en cabeceras con color propio. */
+  app-opciones .opciones-header,
+  app-opciones .ibk-opciones-cabecera,
+  app-multiple .options-header {
+    background-clip: padding-box !important;
+  }
+}
