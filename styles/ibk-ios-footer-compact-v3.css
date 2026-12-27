@@ -1,0 +1,66 @@
+/* iPhone Home footer V3: anchored bottom, compact and softly translucent.
+   Replaces V2, whose transparent layer made the navigation look detached.
+   iOS-only (html class set by ibk-iphone-home-fix-script-v4.js). */
+@supports (-webkit-touch-callout: none) {
+  @media (orientation: portrait) {
+    html.ibk-ios-home-v4 app-home .bienvenida-box.homeV142Ready app-footer .footer {
+      position: fixed !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100% !important;
+      height: auto !important;
+      min-height: calc(46px + env(safe-area-inset-bottom, 0px)) !important;
+      margin: 0 !important;
+      padding: 5px 0 env(safe-area-inset-bottom, 0px) !important;
+      box-sizing: border-box !important;
+      display: flex !important;
+      align-items: flex-start !important;
+      justify-content: space-around !important;
+      background: rgba(255,255,255,.94) !important;
+      -webkit-backdrop-filter: blur(9px) saturate(1.04) !important;
+      backdrop-filter: blur(9px) saturate(1.04) !important;
+      border-radius: 16px 16px 0 0 !important;
+      box-shadow: 0 -2px 9px rgba(0,0,0,.055) !important;
+      filter: none !important;
+      overflow: visible !important;
+      isolation: isolate !important;
+      z-index: 100 !important;
+    }
+
+    /* Disable the translucent pseudo-layer from V2, if cached. */
+    html.ibk-ios-home-v4 app-home .bienvenida-box.homeV142Ready app-footer .footer::before,
+    html.ibk-ios-home-v4 app-home .bienvenida-box.homeV142Ready app-footer .footer::after {
+      content: none !important;
+      display: none !important;
+    }
+
+    html.ibk-ios-home-v4 app-home .bienvenida-box.homeV142Ready app-footer .footer > div {
+      position: relative !important;
+      z-index: 1 !important;
+      width: 20% !important;
+      flex: 0 0 20% !important;
+      align-items: center !important;
+    }
+
+    html.ibk-ios-home-v4 app-home .bienvenida-box.homeV142Ready app-footer .footer img {
+      width: 2.14vh !important;
+      height: 2.14vh !important;
+      margin-bottom: .32vh !important;
+    }
+
+    html.ibk-ios-home-v4 app-home .bienvenida-box.homeV142Ready app-footer .footer span {
+      font-size: 1.3vh !important;
+      line-height: 1.5vh !important;
+      font-weight: 600 !important;
+    }
+
+    html.ibk-ios-home-v4 app-home .bienvenida-box.homeV142Ready app-footer .footer > div:nth-child(3) > div {
+      width: 6.25vh !important;
+      height: 6.25vh !important;
+      background-size: 3.6vh !important;
+      transform: translateY(calc(-5.5vw - 11px)) !important;
+      margin-bottom: 0 !important;
+    }
+  }
+}

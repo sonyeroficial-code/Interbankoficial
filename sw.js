@@ -1,4 +1,4 @@
-const CACHE_NAME = 'interbank-pwa-offline-total-102-ios-footer-compact-v2';
+const CACHE_NAME = 'interbank-pwa-offline-total-103-ios-footer-v3-anclado';
 const INDEX_URL = './index.html';
 const INSTALL_URL = './instalar.html';
 
@@ -15,7 +15,7 @@ const CRITICAL_SHELL = [
   "./styles/ibk-iphone-plin-pago-blanco-v1.css",
   "./styles/ibk-iphone-micuenta-scroll-v1.css",
   "./styles/ibk-ios-auth-keyboard-stable-v1.css",
-  "./styles/ibk-ios-footer-compact-v2.css",
+  "./styles/ibk-ios-footer-compact-v3.css",
   "./scripts/install.js",
   "./scripts/core/local-storage-accounts.js",
   "./scripts/auth/ibk-search-session-guard-v1.js",
