@@ -1,0 +1,54 @@
+/* VERSION 2: barra inferior del Home, SOLO iPhone/iPad.
+   Estilo aislado: no afecta Android, Operaciones ni otras pantallas.
+   Conserva el recorte curvo del fondo original con transparencia suave. */
+@supports (-webkit-touch-callout: none) {
+  @media (orientation: portrait) {
+    html.ibk-ios-home-v4 app-home .bienvenida-box.homeV142Ready app-footer .footer {
+      min-height: 11.5vw !important; /* antes 13vw */
+      padding-top: .95vw !important;
+      padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+      background: transparent !important;
+      background-image: none !important;
+      filter: none !important;
+      box-shadow: none !important;
+      overflow: visible !important;
+      isolation: isolate;
+    }
+
+    /* Fondo curvo original a un 82 % de opacidad sin atenuar los iconos. */
+    html.ibk-ios-home-v4 app-home .bienvenida-box.homeV142Ready app-footer .footer::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("../assets/home/navigationbar.svg") top center / 100% 100% no-repeat;
+      opacity: .82;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    html.ibk-ios-home-v4 app-home .bienvenida-box.homeV142Ready app-footer .footer > div {
+      position: relative;
+      z-index: 1;
+    }
+
+    html.ibk-ios-home-v4 app-home .bienvenida-box.homeV142Ready app-footer .footer img {
+      width: 2.12vh !important; /* antes 2.5vh */
+      height: 2.12vh !important;
+      margin-bottom: .28vh !important;
+    }
+
+    html.ibk-ios-home-v4 app-home .bienvenida-box.homeV142Ready app-footer .footer span {
+      font-size: 1.28vh !important; /* antes 1.5vh */
+      line-height: 1.5vh !important;
+    }
+
+    /* Botón QR: ligeramente menor, preservando la altura anterior en iPhone. */
+    html.ibk-ios-home-v4 app-home .bienvenida-box.homeV142Ready app-footer .footer > div:nth-child(3) > div {
+      width: 6.25vh !important; /* antes 7vh */
+      height: 6.25vh !important;
+      background-size: 3.6vh !important; /* antes 4vh */
+      transform: translateY(calc(-5.5vw - 11px)) !important;
+      margin-bottom: 0 !important;
+    }
+  }
+}
