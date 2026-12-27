@@ -1,10 +1,21 @@
-/* iPhone only: Configura tu cuenta con zona superior del mismo verde.
-   No toca Android ni otras pantallas. */
+/* SOLO iOS y SOLO la pantalla "Configura tu cuenta". Mantiene el verde original
+   de la barra superior y evita que Safari cambie el alto de la vista al abrir el teclado. */
 @supports (-webkit-touch-callout: none) {
   html.ibk-ios-config-green-active-v1,
   html.ibk-ios-config-green-active-v1 body,
   html.ibk-ios-config-green-active-v1 app-root {
     background-color:#05BF4F !important;
+  }
+
+  html.ibk-ios-config-green-active-v1,
+  html.ibk-ios-config-green-active-v1 body {
+    height:100% !important;
+    overflow:hidden !important;
+  }
+
+  html.ibk-ios-config-green-active-v1 app-root {
+    height:100% !important;
+    overflow:hidden !important;
   }
 
   html.ibk-ios-config-green-active-v1 app-registrar {
@@ -13,14 +24,19 @@
   }
 
   html.ibk-ios-config-green-active-v1 app-registrar .reg-root {
-    min-height:100svh !important;
-    height:auto !important;
-    overflow:auto !important;
+    box-sizing:border-box !important;
+    height:var(--ibk-ios-config-screen-height,100svh) !important;
+    min-height:var(--ibk-ios-config-screen-height,100svh) !important;
+    max-height:var(--ibk-ios-config-screen-height,100svh) !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-y:contain;
     background:linear-gradient(
       to bottom,
       #05BF4F 0,
-      #05BF4F calc(var(--ibk-ios-config-top, 48px) + 130px),
-      #f5f5f5 calc(var(--ibk-ios-config-top, 48px) + 130px),
+      #05BF4F calc(var(--ibk-ios-config-top,48px) + 130px),
+      #f5f5f5 calc(var(--ibk-ios-config-top,48px) + 130px),
       #f5f5f5 100%
     ) !important;
     padding-bottom:max(16px, env(safe-area-inset-bottom, 0px)) !important;
@@ -28,7 +44,7 @@
 
   html.ibk-ios-config-green-active-v1 app-registrar .reg-header {
     background-color:#05BF4F !important;
-    padding-top:calc(var(--ibk-ios-config-top, 48px) + 18px) !important;
+    padding-top:calc(var(--ibk-ios-config-top,48px) + 18px) !important;
     padding-bottom:28px !important;
   }
 
