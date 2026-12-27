@@ -1,4 +1,4 @@
-const CACHE_NAME = 'interbank-pwa-offline-total-106-ios-topcolor-real-v2';
+const CACHE_NAME = 'interbank-pwa-offline-total-107-plin-ios-android';
 const INDEX_URL = './index.html';
 const INSTALL_URL = './instalar.html';
 

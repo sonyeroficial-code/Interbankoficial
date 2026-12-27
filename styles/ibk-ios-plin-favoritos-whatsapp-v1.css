@@ -1,5 +1,5 @@
-/* Solo iPhone / iPad: Plinear ligeramente mas compacto y con bloques
-   visuales de favoritos y WhatsApp. Android y el flujo de pago intactos. */
+/* iPhone y Android: Plinear ligeramente mas compacto y con bloques
+   visuales de favoritos y WhatsApp. El flujo de pago sigue intacto. */
 html.ibk-ios-plin-extras-v1 app-plin .plin-contactos-pantalla:not(.plin-contactos-numero-listo) {
   --plin-ref-cabecera-altura: calc(19.5 * var(--plin-unit, 1vh));
   --plin-ios-fav-top: calc(var(--plin-ref-cabecera-altura) + 1.6 * var(--plin-unit, 1vh));

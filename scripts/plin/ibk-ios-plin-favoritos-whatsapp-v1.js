@@ -1,9 +1,10 @@
-/* Solo iOS: reutiliza los SVG existentes y no cambia el flujo de pagos. */
+/* iPhone y Android: mismos SVG y bloques de Plinear sin alterar el flujo de pagos. */
 (function(){
   'use strict';
   var ua=navigator.userAgent||'';
-  var ios=/iPad|iPhone|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  if(!ios)return;
+  var mobile=/Android|iPad|iPhone|iPod/i.test(ua) ||
+    (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(!mobile)return;
   document.documentElement.classList.add('ibk-ios-plin-extras-v1');
   var KEY='ibk-plin-favoritos-personales-v1';
   var modal=null, scheduled=false;
