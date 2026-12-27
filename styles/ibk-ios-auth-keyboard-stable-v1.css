@@ -1,6 +1,7 @@
-/* Solo iOS + formularios de login/registro. Android y otras vistas intactos. */
+/* Solo iOS + formularios de login/registro/restablecer contraseña. Android y otras vistas intactos. */
 html.ibk-ios-auth-keyboard-stable app-login-user .auth-screen,
-html.ibk-ios-auth-keyboard-stable app-registrar-user .auth-screen {
+html.ibk-ios-auth-keyboard-stable app-registrar-user .auth-screen,
+html.ibk-ios-auth-keyboard-stable app-cambiarpassword .auth-screen {
   box-sizing:border-box !important;
   height:var(--ibk-ios-auth-height,100svh) !important;
   min-height:var(--ibk-ios-auth-height,100svh) !important;
@@ -12,13 +13,15 @@ html.ibk-ios-auth-keyboard-stable app-registrar-user .auth-screen {
   scrollbar-width:none;
 }
 html.ibk-ios-auth-keyboard-stable app-login-user .auth-screen::-webkit-scrollbar,
-html.ibk-ios-auth-keyboard-stable app-registrar-user .auth-screen::-webkit-scrollbar{
+html.ibk-ios-auth-keyboard-stable app-registrar-user .auth-screen::-webkit-scrollbar,
+html.ibk-ios-auth-keyboard-stable app-cambiarpassword .auth-screen::-webkit-scrollbar{
   display:none;
 }
 /* Espacio desplazable para mostrar el campo activo encima del teclado, sin
    reducir el alto del encabezado ni alterar el diseño al cerrar el teclado. */
 html.ibk-ios-auth-keyboard-open app-login-user .auth-screen::after,
-html.ibk-ios-auth-keyboard-open app-registrar-user .auth-screen::after {
+html.ibk-ios-auth-keyboard-open app-registrar-user .auth-screen::after,
+html.ibk-ios-auth-keyboard-open app-cambiarpassword .auth-screen::after {
   content:"";
   position:absolute;
   left:0;

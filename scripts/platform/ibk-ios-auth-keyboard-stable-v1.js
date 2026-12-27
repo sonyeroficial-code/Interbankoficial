@@ -1,5 +1,5 @@
 /*
- * SOLO iPhone/iPad, SOLO login de usuario y creación de cuenta.
+ * SOLO iPhone/iPad, SOLO login, creación de cuenta y restablecimiento de contraseña.
  * En iOS el teclado puede reducir visualViewport y dejar el alto 100dvh
  * o el desplazamiento del documento sin restaurar. Conservamos la altura
  * inicial, movemos únicamente el contenido del formulario al editar y
@@ -14,7 +14,7 @@
   if(!ios)return;
 
   var html=document.documentElement;
-  var selector='app-login-user .auth-screen, app-registrar-user .auth-screen';
+  var selector='app-login-user .auth-screen, app-registrar-user .auth-screen, app-cambiarpassword .auth-screen';
   var screen=null,base=0,fullHeight=0,raf=0,keyboardOpen=false;
 
   function metrics(){
@@ -28,7 +28,7 @@
   function focusedInput(){
     var el=document.activeElement;
     return el&&el.matches&&el.matches('input,textarea,select')&&
-      el.closest&&el.closest('app-login-user,app-registrar-user')?el:null;
+      el.closest&&el.closest('app-login-user,app-registrar-user,app-cambiarpassword')?el:null;
   }
   function resetScroll(node){
     if(node&&node.scrollTop)node.scrollTop=0;
@@ -116,10 +116,10 @@
     setTimeout(schedule,520);
   }
   document.addEventListener('focusin',function(e){
-    if(e.target.closest&&e.target.closest('app-login-user,app-registrar-user'))delayed();
+    if(e.target.closest&&e.target.closest('app-login-user,app-registrar-user,app-cambiarpassword'))delayed();
   },true);
   document.addEventListener('focusout',function(e){
-    if(e.target.closest&&e.target.closest('app-login-user,app-registrar-user'))delayed();
+    if(e.target.closest&&e.target.closest('app-login-user,app-registrar-user,app-cambiarpassword'))delayed();
   },true);
   window.addEventListener('resize',schedule,{passive:true});
   window.addEventListener('pageshow',delayed,{passive:true});
