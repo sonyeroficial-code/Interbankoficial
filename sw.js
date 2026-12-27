@@ -1,4 +1,4 @@
-const CACHE_NAME = 'interbank-pwa-offline-total-103-ios-footer-v3-anclado';
+const CACHE_NAME = 'interbank-pwa-offline-total-104-ios-plin-fav-compact';
 const INDEX_URL = './index.html';
 const INSTALL_URL = './instalar.html';
 
@@ -16,6 +16,7 @@ const CRITICAL_SHELL = [
   "./styles/ibk-iphone-micuenta-scroll-v1.css",
   "./styles/ibk-ios-auth-keyboard-stable-v1.css",
   "./styles/ibk-ios-footer-compact-v3.css",
+  "./styles/ibk-ios-plin-favoritos-whatsapp-v1.css",
   "./scripts/install.js",
   "./scripts/core/local-storage-accounts.js",
   "./scripts/auth/ibk-search-session-guard-v1.js",
@@ -194,6 +195,7 @@ const OFFLINE_FILES = [
   "./scripts/plin/plin-cuenta-selector-integrado-v2.js",
   "./scripts/plin/plin-pago-v9.js",
   "./scripts/plin/plin-referencia-v2-js.js",
+  "./scripts/plin/ibk-ios-plin-favoritos-whatsapp-v1.js",
   "./scripts/plin/plin-selector-original-busqueda.js",
   "./scripts/plin/plin-v9-responsive.js",
   "./scripts/plin/plin-visible-viewport-script.js",

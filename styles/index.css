@@ -550,7 +550,7 @@ app-constancia .v-plin:active{
 }
 
 
-.plin-contactos-pantalla > :not(.plin-contactos-cabecera):not(.plin-contactos-buscador):not(.plin-contactos-lista-host):not(.plin-contactos-nuevo-numero):not(.plin-ref-qr):not(.plin-ref-saldo):not(.plin-ref-contactos-titulo):not(.plin-ref-lista) {
+.plin-contactos-pantalla > :not(.plin-contactos-cabecera):not(.plin-contactos-buscador):not(.plin-contactos-lista-host):not(.plin-contactos-nuevo-numero):not(.plin-ref-qr):not(.plin-ref-saldo):not(.plin-ref-contactos-titulo):not(.plin-ref-lista):not(.plin-ios-favoritos):not(.plin-ios-whatsapp) {
   display: none !important;
 }
 

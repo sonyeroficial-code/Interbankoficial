@@ -1,0 +1,140 @@
+/* Solo iPhone / iPad: Plinear ligeramente mas compacto y con bloques
+   visuales de favoritos y WhatsApp. Android y el flujo de pago intactos. */
+html.ibk-ios-plin-extras-v1 app-plin .plin-contactos-pantalla:not(.plin-contactos-numero-listo) {
+  --plin-ref-cabecera-altura: calc(19.5 * var(--plin-unit, 1vh));
+  --plin-ios-fav-top: calc(var(--plin-ref-cabecera-altura) + 1.6 * var(--plin-unit, 1vh));
+  --plin-ios-fav-height: calc(10.9 * var(--plin-unit, 1vh));
+  --plin-ios-whatsapp-top: calc(var(--plin-ios-fav-top) + var(--plin-ios-fav-height) + 1.9 * var(--plin-unit, 1vh));
+  --plin-ios-whatsapp-height: calc(4.4 * var(--plin-unit, 1vh));
+  --plin-ref-tarjeta-top: calc(var(--plin-ios-whatsapp-top) + var(--plin-ios-whatsapp-height) + 2.0 * var(--plin-unit, 1vh));
+  --plin-ref-tarjeta-altura: calc(9.1 * var(--plin-unit, 1vh));
+  --plin-ref-lista-top: calc(var(--plin-ref-tarjeta-top) + var(--plin-ref-tarjeta-altura) + 7.5 * var(--plin-unit, 1vh));
+}
+html.ibk-ios-plin-extras-v1 app-plin .plin-contactos-pantalla:not(.plin-contactos-numero-listo) .plin-contactos-cabecera strong {
+  font-size:calc(2.9 * var(--plin-unit, 1vh)) !important;
+}
+html.ibk-ios-plin-extras-v1 app-plin .plin-contactos-pantalla:not(.plin-contactos-numero-listo) .plin-contactos-buscador,
+html.ibk-ios-plin-extras-v1 app-plin .plin-contactos-pantalla:not(.plin-contactos-numero-listo) > .plin-ref-qr {
+  height:calc(6.15 * var(--plin-unit, 1vh)) !important;
+}
+html.ibk-ios-plin-extras-v1 app-plin .plin-contactos-pantalla:not(.plin-contactos-numero-listo) > .plin-ref-qr {
+  width:calc(6.15 * var(--plin-unit, 1vh)) !important;
+}
+html.ibk-ios-plin-extras-v1 app-plin .plin-contactos-pantalla:not(.plin-contactos-numero-listo) > .plin-ref-qr svg {
+  width:calc(3.45 * var(--plin-unit,1vh)) !important;
+  height:calc(3.45 * var(--plin-unit,1vh)) !important;
+}
+html.ibk-ios-plin-extras-v1 app-plin .plin-contactos-pantalla:not(.plin-contactos-numero-listo) .plin-contactos-buscador input,
+html.ibk-ios-plin-extras-v1 app-plin .plin-contactos-pantalla:not(.plin-contactos-numero-listo) .plin-contactos-buscador input::placeholder {
+  font-size:calc(1.78 * var(--plin-unit,1vh)) !important;
+}
+html.ibk-ios-plin-extras-v1 app-plin .plin-contactos-pantalla:not(.plin-contactos-numero-listo) > .plin-ios-favoritos {
+  display:flex !important;
+  position:absolute !important;
+  z-index:1 !important;
+  left:5.5vw !important;
+  right:5.5vw !important;
+  width:89vw !important;
+  top:var(--plin-ios-fav-top) !important;
+  height:var(--plin-ios-fav-height) !important;
+  background:#f7f7f7 !important;
+  border-radius:calc(1.4 * var(--plin-unit,1vh)) !important;
+  padding:1.1vh 3.5vw !important;
+  box-sizing:border-box !important;
+  align-items:center !important;
+  gap:3.8vw !important;
+  overflow:hidden !important;
+  color:#272b2c !important;
+  font-family:Geometria,Geometria-Light,Roboto,sans-serif !important;
+}
+html.ibk-ios-plin-extras-v1 app-plin .plin-ios-favoritos .plin-ios-fav-icon {
+  display:block;width:calc(6.9 * var(--plin-unit, 1vh));
+  height:calc(6.9 * var(--plin-unit, 1vh));object-fit:contain;flex:0 0 auto;
+}
+html.ibk-ios-plin-extras-v1 app-plin .plin-ios-favoritos .plin-ios-fav-body {
+  min-width:0;display:flex;flex-direction:column;justify-content:center;gap:calc(.75 * var(--plin-unit, 1vh));flex:1;
+}
+html.ibk-ios-plin-extras-v1 app-plin .plin-ios-favoritos .plin-ios-fav-copy {
+  font-size:calc(1.82 * var(--plin-unit, 1vh));line-height:1.25;font-weight:600;letter-spacing:0;
+  color:#333;margin:0;
+}
+html.ibk-ios-plin-extras-v1 app-plin .plin-ios-favoritos .plin-ios-fav-action {
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  padding:0;border:0;background:transparent;color:#202326;
+  font:600 calc(1.72 * var(--plin-unit, 1vh))/1.15 Geometria,Roboto,sans-serif;
+  text-align:left;cursor:pointer;
+}
+html.ibk-ios-plin-extras-v1 app-plin .plin-ios-fav-action .plin-ios-fav-plus {
+  font:400 calc(3 * var(--plin-unit,1vh))/1 Arial,sans-serif;margin-left:2vw;
+}
+html.ibk-ios-plin-extras-v1 app-plin .plin-ios-favoritos .plin-ios-fav-chips {
+  display:flex;gap:1.5vw;max-width:100%;overflow-x:auto;white-space:nowrap;
+}
+html.ibk-ios-plin-extras-v1 app-plin .plin-ios-fav-chips .plin-ios-fav-chip {
+  flex:0 0 auto;max-width:95%;border:0;border-radius:999px;padding:.6vh 2vw;
+  font:600 1.6vh/1.2 Geometria,Roboto,sans-serif;color:#005c33;background:#e4f7e8;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+html.ibk-ios-plin-extras-v1 app-plin .plin-contactos-pantalla:not(.plin-contactos-numero-listo) > .plin-ios-whatsapp {
+  display:flex !important;
+  position:absolute !important;
+  z-index:1 !important;
+  left:5.5vw !important;
+  right:5.5vw !important;
+  width:89vw !important;
+  height:var(--plin-ios-whatsapp-height) !important;
+  top:var(--plin-ios-whatsapp-top) !important;
+  box-sizing:border-box !important;
+  padding:0 2.7vw !important;
+  border-radius:999px !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:2vw !important;
+  background:#006b2d !important;
+  color:#fff !important;
+  font:500 calc(1.68 * var(--plin-unit,1vh))/1.15 Geometria,Roboto,sans-serif !important;
+}
+html.ibk-ios-plin-extras-v1 app-plin .plin-ios-whatsapp img {
+  display:block;flex:0 0 auto;width:calc(4.5 * var(--plin-unit, 1vh));height:calc(4.5 * var(--plin-unit, 1vh));object-fit:contain;
+}
+html.ibk-ios-plin-extras-v1 app-plin .plin-ios-whatsapp .plin-ios-whatsapp-text {flex:1;min-width:0;}
+html.ibk-ios-plin-extras-v1 app-plin .plin-ios-whatsapp .plin-ios-whatsapp-arrow {font:bold 2.8vh/1 Arial,sans-serif;}
+html.ibk-ios-plin-extras-v1 app-plin .plin-contactos-pantalla:not(.plin-contactos-numero-listo) .plin-ref-saldo-valor {
+  font-size:calc(2.75 * var(--plin-unit,1vh)) !important;
+}
+html.ibk-ios-plin-extras-v1 app-plin .plin-contactos-pantalla:not(.plin-contactos-numero-listo) .plin-ref-saldo-label {
+  font-size:calc(1.95 * var(--plin-unit,1vh)) !important;
+}
+html.ibk-ios-plin-extras-v1 app-plin .plin-contactos-pantalla:not(.plin-contactos-numero-listo) > .plin-ref-contactos-titulo {
+  font-size:calc(2.33 * var(--plin-unit,1vh)) !important;
+}
+html.ibk-ios-plin-extras-v1 app-plin .plin-contactos-pantalla:not(.plin-contactos-numero-listo) > .plin-ref-lista > .plin-ref-item {
+  min-height:calc(8.75 * var(--plin-unit,1vh)) !important;
+}
+html.ibk-ios-plin-extras-v1 app-plin .plin-contactos-pantalla:not(.plin-contactos-numero-listo) .plin-ref-nombre {
+  font-size:calc(2.05 * var(--plin-unit,1vh)) !important;
+}
+html.ibk-ios-plin-extras-v1 app-plin .plin-contactos-pantalla:not(.plin-contactos-numero-listo) .plin-ref-numero {
+  font-size:calc(1.85 * var(--plin-unit,1vh)) !important;
+}
+/* Al pasar al ingreso de monto / número, volver al flujo original. */
+html.ibk-ios-plin-extras-v1 app-plin .plin-contactos-pantalla.plin-contactos-numero-listo > .plin-ios-favoritos,
+html.ibk-ios-plin-extras-v1 app-plin .plin-contactos-pantalla.plin-contactos-numero-listo > .plin-ios-whatsapp {
+  display:none !important;
+}
+/* Diálogo de favoritos, separado de los pagos. */
+html.ibk-ios-plin-extras-v1 .plin-ios-fav-modal {
+  position:fixed;inset:0;z-index:15000;display:flex;align-items:center;justify-content:center;
+  padding:20px;background:rgba(0,0,0,.38);font-family:Geometria,Roboto,sans-serif;
+}
+html.ibk-ios-plin-extras-v1 .plin-ios-fav-dialog {
+  background:#fff;border-radius:18px;padding:20px;width:min(340px,calc(100vw - 40px));
+  box-sizing:border-box;box-shadow:0 10px 35px rgba(0,0,0,.13);display:flex;flex-direction:column;gap:12px;
+}
+html.ibk-ios-plin-extras-v1 .plin-ios-fav-dialog h3 {margin:0 0 4px;font-size:18px;color:#17322a;}
+html.ibk-ios-plin-extras-v1 .plin-ios-fav-dialog label {font-size:13px;font-weight:600;color:#43564b;}
+html.ibk-ios-plin-extras-v1 .plin-ios-fav-dialog input {font-size:16px;width:100%;box-sizing:border-box;height:42px;padding:8px 12px;border:1px solid #cddbd2;border-radius:10px;background:#fff;color:#111;}
+html.ibk-ios-plin-extras-v1 .plin-ios-fav-dialog .plin-ios-fav-error {color:#b71c1c;font-size:12px;min-height:12px;}
+html.ibk-ios-plin-extras-v1 .plin-ios-fav-dialog .plin-ios-fav-modal-actions {display:flex;gap:10px;justify-content:flex-end;}
+html.ibk-ios-plin-extras-v1 .plin-ios-fav-dialog button {border:0;border-radius:9px;padding:10px 15px;background:#edf5ef;color:#275239;font:600 14px/1 Roboto,sans-serif;}
+html.ibk-ios-plin-extras-v1 .plin-ios-fav-dialog button.plin-ios-fav-save {background:#05bf4f;color:#fff;}
