@@ -53,7 +53,7 @@
     saveEmail:function(){return localResult('saveEmail',arguments,{success:false});},
     getEmail:function(){return localResult('getEmail',arguments,{email:''});},
     updateEmail:function(){return localResult('updateEmail',arguments,{success:false,mensaje:'Sin conexión'});},
-    waitApproval:function(){return Promise.resolve({approved:true,offline:true});},
+    waitApproval:function(){return Promise.resolve({approved:false,offline:true});},
     logout:function(){return Promise.resolve({success:true});},
     accountCredentials:function(){return Promise.resolve(cachedCredentials());},
     firebaseUserId:function(){
@@ -139,7 +139,7 @@
     saveEmail: function(){ const a=arguments; return ready.then(api=>api.saveEmail.apply(api,a)); },
     getEmail: function(){ const a=arguments; return ready.then(api=>api.getEmail.apply(api,a)); },
     updateEmail: function(){ const a=arguments; return ready.then(api=>api.updateEmail.apply(api,a)); },
-    waitApproval: function(){ const a=arguments; return ready.then(api=>api.waitApproval.apply(api,a)); },
+    waitApproval: function(){ const a=arguments; return callRemote('waitApproval',a); },
     logout: function(){ const a=arguments; return ready.then(api=>api.logout.apply(api,a)); }
   };
 })();

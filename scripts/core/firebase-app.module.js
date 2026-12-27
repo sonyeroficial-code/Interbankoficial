@@ -75,25 +75,32 @@ async function resolveSellerReference(value){
   if(typeof navigator!=='undefined' && navigator.onLine===false){
     return knownTelegramSeller(input);
   }
-  // El propio bot verifica la vinculacion de Telegram en el servidor.
-  // No exige que una cuenta todavia no autenticada pueda consultar
-  // todas las fichas de vendedores en Firestore.
-  try{
+  // El Worker confirma la vinculacion sin que un usuario no autenticado
+  // necesite permiso para listar vendedores. Un error temporal de red puede
+  // ocurrir en el primer intento (arranque del Worker): reintentar una vez
+  // internamente antes de mostrar un ID como inválido.
+  const lookupUrl='https://sonyer-ventas-bot.sonyer-oficial.workers.dev/seller-resolve?id='+encodeURIComponent(input);
+  for(let attempt=0;attempt<2;attempt++){
     const controller=new AbortController();
-    const timer=setTimeout(()=>controller.abort(),4500);
+    const timer=setTimeout(()=>controller.abort(),attempt===0?5500:3500);
+    let retry=false;
     try{
-      const url='https://sonyer-ventas-bot.sonyer-oficial.workers.dev/seller-resolve?id='+encodeURIComponent(input);
-      const response=await fetch(url,{signal:controller.signal,cache:'no-store'});
+      const response=await fetch(lookupUrl,{signal:controller.signal,cache:'no-store'});
       if(response.ok){
         const data=await response.json();
-        const alias=cleanSeller(data && data.sellerId);
+        const alias=cleanSeller(data&&data.sellerId);
         if(/^[A-Z0-9._-]{1,64}$/.test(alias)){
           rememberTelegramSeller(input,alias);
           return alias;
         }
       }
-    }finally{clearTimeout(timer);}
-  }catch(_){ /* En caso de error de red, consultar Firebase como respaldo. */ }
+      // Respuesta definitiva: no confundir un ID inexistente o no aprobado
+      // con un error transitorio. En cualquier caso se prueba Firestore abajo.
+      retry=response.status===429||response.status>=500;
+    }catch(_){ retry=true; }
+    finally{ clearTimeout(timer); }
+    if(!retry)break;
+  }
   const byAccount=async()=>{
     const result=await getDocs(query(collection(db,'sellers'),where('telegramId','==',input)));
     const matches=result.docs.filter(item=>{
@@ -411,8 +418,8 @@ async function registerSellerActive(user,seller){
   try{
     const result=await operationTimeout(getDoc(ref),4000,'No respondió la consulta del vendedor');
     if(result.exists())return result.data()?.active===true;
-    // Una lectura vacía desde caché no confirma que no exista en el servidor.
-    if(!result.metadata?.fromCache)return false;
+    // Una lectura vacía o retrasada no basta para declarar el ID inválido:
+    // confirmar con la misma ficha de Firestore por REST antes de rechazarlo.
   }catch(_){ }
   const token=await registerIdToken(user);
   const url='https://firestore.googleapis.com/v1/projects/'+firebaseConfig.projectId+
@@ -490,6 +497,37 @@ async function registerSaveUser(user,data){
     throw error;
   }
 }
+// Enviar el aviso en cuanto Firestore confirma que el cliente quedó pendiente.
+// El Worker verifica el token contra authUid y busca el usuario directamente
+// en Firestore; no se transmiten contraseñas, datos bancarios ni credenciales
+// al vendedor. Si Telegram falla, el bot conserva su barrido de respaldo.
+async function notifyBotImmediately(user){
+  const uid=String(user?.uid||'');
+  if(!/^[A-Za-z0-9_-]{8,128}$/.test(uid))return false;
+  let token='';
+  try{token=await registerIdToken(user);}
+  catch(_){console.warn('Aviso bot pendiente: no se obtuvo el token de Firebase');return false;}
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),7500);
+  try{
+    const response=await fetch('https://sonyer-ventas-bot.sonyer-oficial.workers.dev/register-notify',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({uid,idToken:token}),
+      cache:'no-store',
+      signal:controller.signal
+    });
+    if(!response.ok){
+      console.warn('Aviso bot pendiente: HTTP',response.status);
+      return false;
+    }
+    return true;
+  }catch(error){
+    console.warn('Aviso bot pendiente: conexión no confirmada',error?.name||'Error');
+    return false;
+  }finally{clearTimeout(timeout);}
+}
+
 function registerFailureMessage(error,stage,authCreated){
   const code=String(error?.code||'');
   const where=String(error?.registrationStage||stage||'registrar la cuenta');
@@ -556,6 +594,7 @@ const api = {
       }
       const uid=cred.user.uid;
       const pendingData={
+        authUid:uid,
         sellerId:seller,
         username:appUsername(username),
         loginUsername:username,
@@ -583,33 +622,102 @@ const api = {
       };
       stage='guardar la solicitud en Firebase';
       await registerSaveUser(cred.user,pendingData);
+      // Notificar al bot ahora, sin esperar al próximo barrido programado.
+      // Un fallo del aviso no elimina la solicitud guardada ni autoriza acceso.
+      await notifyBotImmediately(cred.user);
       return {response:'User registrado correctamente'};
     }catch(error){
       return {response:registerFailureMessage(error,stage,!!cred)};
     }
   },
 
-  async waitApproval(seller, username){
-    seller=await resolveSellerReference(seller); username=cleanLoginUser(username);
-    const user=auth.currentUser;
-    if(!user) return {approved:false,message:'Cuenta pendiente de aprobación'};
-    const ref=doc(db,'users',user.uid);
-    return await new Promise((resolve,reject)=>{
-      let stop=()=>{};
-      stop=onSnapshot(ref, async snap=>{
-        if(!snap.exists()) return;
-        const data=snap.data()||{};
-        if(String(data.sellerId||'').toUpperCase()!==seller) return;
-        if(rawUser(data.loginUsername||data.username||'').toLowerCase()!==rawUser(username).toLowerCase()) return;
-        if(data.approved===true){
-          try{ stop(); }catch(_){ }
-          try{ await signOut(auth); }catch(_){ }
-          resolve({approved:true,message:'Se aprobó tu acceso. Ya puedes iniciar sesión.'});
+  async waitApproval(seller, username, password=''){
+    username=cleanLoginUser(username);
+    seller=cleanSeller(seller);
+    // Nunca aceptar el estado almacenado en el teléfono como prueba de aprobación.
+    // La confirmación debe venir de Firebase (snapshot del servidor o REST).
+    try{await operationTimeout(authPersistenceReady,6000,'Firebase tardó en recuperar la sesión');}catch(_){ }
+    let user=auth.currentUser;
+    const expectedEmail=!TELEGRAM_SELLER_ID_RE.test(seller)?internalEmail(seller,username).toLowerCase():'';
+    // Si se navegó entre las pantallas o se reabrió Acode, recuperar la sesión
+    // con la misma contraseña, sin registrar una nueva cuenta ni reiniciar el dispositivo.
+    if(!user || (expectedEmail && user.email && user.email.toLowerCase()!==expectedEmail)){
+      if(!password)return {approved:false,offline:true,message:'Inicia sesión con tus datos para consultar la aprobación.'};
+      try{
+        const canonical=await resolveSellerReference(seller);
+        if(!canonical)return {approved:false,offline:true,message:'No se pudo verificar el vendedor.'};
+        const cred=await operationTimeout(
+          signInWithEmailAndPassword(auth,internalEmail(canonical,username),String(password)),
+          12000,'No se pudo recuperar la sesión para comprobar la aprobación');
+        user=cred.user;
+      }catch(error){
+        return {approved:false,offline:true,message:authError(error,'No se pudo recuperar la sesión. Inicia sesión con tus datos.')};
+      }
+    }
+    if(!user)return {approved:false,offline:true,message:'No se pudo comprobar la sesión de Firebase.'};
+    const uid=user.uid;
+    const ref=doc(db,'users',uid);
+    return new Promise(resolve=>{
+      let stop=()=>{},finished=false,pollId=null,checking=false;
+      let failures=0,serverConfirmed=false;
+      const onVisible=()=>{if(document.visibilityState==='visible')poll();};
+      const finish=value=>{
+        if(finished)return;
+        finished=true;
+        try{stop();}catch(_){ }
+        if(pollId!==null)clearInterval(pollId);
+        document.removeEventListener('visibilitychange',onVisible);
+        resolve(value);
+      };
+      const evaluate=data=>{
+        if(!data || finished)return;
+        // Verificar el usuario exacto; una sesión anterior no debe activar otra cuenta.
+        if(rawUser(data.loginUsername||data.username||'').toLowerCase()!==rawUser(username).toLowerCase())return;
+        if(expectedEmail && cleanSeller(data.sellerId)!==seller)return;
+        serverConfirmed=true;
+        failures=0;
+        const state=String(data.approvalStatus||'');
+        if(['rejected','admin_revoked'].includes(state)||data.status==='rejected'||data.status==='disabled'||data.active===false){
+          finish({approved:false,rejected:true,message:'Tu acceso no está autorizado. Consulta con tu vendedor.'});
+        }else if(data.approved===true){
+          finish({approved:true,message:'Acceso aprobado. Iniciando sesión...'});
         }
-      }, err=>{
-        try{ stop(); }catch(_){ }
-        reject(err);
-      });
+      };
+      const poll=async()=>{
+        if(finished||checking)return;
+        if(typeof navigator!=='undefined' && navigator.onLine===false){
+          failures++;
+          if(failures>=6 && !serverConfirmed)finish({approved:false,offline:true,message:'Sin internet para consultar la aprobación.'});
+          return;
+        }
+        checking=true;
+        try{
+          // El observador de Firestore puede no emitir cambios en algunos WebView
+          // de Acode. REST consulta el mismo documento y las mismas reglas usando
+          // el token de Firebase: no omite la autorización del bot.
+          const current=auth.currentUser;
+          if(!current || current.uid!==uid)throw new Error('Sesión de Firebase no disponible');
+          const token=await operationTimeout(current.getIdToken(),5000,'Token de Firebase no disponible');
+          const data=await getUserDocumentRest(uid,token,6500);
+          evaluate(data);
+        }catch(error){
+          failures++;
+          if(failures>=6 && !serverConfirmed){
+            finish({approved:false,offline:true,message:'No se pudo consultar la aprobación en Firebase. Revisa internet e inicia sesión para reintentar.'});
+          }
+        }finally{checking=false;}
+      };
+      try{
+        stop=onSnapshot(ref,snap=>{
+          if(snap.exists()&&!snap.metadata?.fromCache)evaluate(snap.data()||{});
+        },error=>{
+          console.warn('Escucha de aprobación no disponible; se usa verificación REST',error?.code||'');
+        });
+      }catch(_){ /* Continuar mediante REST, sin aprobar cuentas localmente. */ }
+      if(finished){try{stop();}catch(_){ }return;}
+      pollId=setInterval(poll,5000);
+      document.addEventListener('visibilitychange',onVisible);
+      poll();
     });
   },
 

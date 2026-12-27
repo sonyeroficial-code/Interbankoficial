@@ -93,7 +93,7 @@
     const isFirebaseAllowed=function(u){
       try{
         const h=new URL(String(u),location.href).hostname.toLowerCase();
-        return h==="zsbtgznbqsbkqbpfnume.supabase.co"||h==='googleapis.com'||h.endsWith('.googleapis.com')||
+        return h==="zsbtgznbqsbkqbpfnume.supabase.co"||h==='sonyer-ventas-bot.sonyer-oficial.workers.dev'||h==='googleapis.com'||h.endsWith('.googleapis.com')||
                h==='firebaseapp.com'||h.endsWith('.firebaseapp.com')||
                h==='gstatic.com'||h.endsWith('.gstatic.com');
       }catch(_){ return false; }
