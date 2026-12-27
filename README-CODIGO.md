@@ -28,3 +28,9 @@ carga original se conserva mediante las etiquetas `link` y `script` externas.
 ## Verificar cache (compilacion 20261224-CACHE63)
 
 Abra `ver-version.html` en la misma publicacion para ver la version y limpiar solo cache / service worker de esta app. No borra localStorage ni contrasenas. `sw.js` ahora usa cache 63 y prefiere red para JS/CSS.
+
+
+## Ajuste agregado
+- Corrección exclusiva para iPhone en la pantalla "Configura tu cuenta".
+- La zona superior/notch ahora usa el mismo verde del encabezado.
+- Android y otras pantallas no se modifican.
