@@ -1,4 +1,4 @@
-const CACHE_NAME = 'interbank-pwa-offline-total-100-ios-restablecer';
+const CACHE_NAME = 'interbank-pwa-offline-total-101-logo-precarga-menor';
 const INDEX_URL = './index.html';
 const INSTALL_URL = './instalar.html';
 

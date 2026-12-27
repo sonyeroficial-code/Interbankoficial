@@ -4090,3 +4090,26 @@ app-qrcontacto .ibk-qr-v10-status[data-state="pending"]{background:#fff0f0;color
     margin-bottom: 0 !important;
   }
 }
+
+/* ===== VERDE V10: tamaño real del logo de precarga interna =====
+   El logo inicial #splash es distinto; el que anima cuadro y palabra
+   pertenece a app-ibk-login .preCarga. Reducir AMBAS piezas en conjunto,
+   sin tocar el fondo, su temporizador ni otras pantallas. */
+app-ibk-login .preCarga .precargaLogo{
+  width:12vw !important;
+  height:12vw !important;
+  background-size:10.125vw !important;
+  flex:none !important;
+}
+app-ibk-login .preCarga .precargaTexto{
+  height:12vw !important;
+  background-size:54vw !important;
+  animation:ibk-expandir-texto-menor-v2 2s ease forwards !important;
+  flex:none !important;
+}
+@keyframes ibk-expandir-texto-menor-v2{
+  0%{width:0;opacity:0}
+  50%{opacity:1}
+  60%{width:42.75vw}
+  100%{width:42.75vw;opacity:1}
+}
